@@ -99,8 +99,12 @@ map("n", "<leader>nh", ":nohl<CR>", { desc = "Clear search highlights" })
 map("n", "<Esc>", ":nohl<CR>", { desc = "Clear search highlights" })
 
 -- Consistent search navigation (n always forward, N always backward)
-map("n", "n", "v:searchforward ? 'n' : 'N'", { expr = true, desc = "Next search result" })
-map("n", "N", "v:searchforward ? 'N' : 'n'", { expr = true, desc = "Previous search result" })
+map("n", "n", function()
+  return (vim.v.searchforward == 1 and "n" or "N") .. "zzzv"
+end, { expr = true, desc = "Next search result centered" })
+map("n", "N", function()
+  return (vim.v.searchforward == 1 and "N" or "n") .. "zzzv"
+end, { expr = true, desc = "Previous search result centered" })
 
 -- Visual line movement (move selected lines up/down)
 map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
@@ -112,8 +116,6 @@ map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { 
 -- Center screen after navigation
 map("n", "<C-d>", "<C-d>zz", { desc = "Scroll down and center" })
 map("n", "<C-u>", "<C-u>zz", { desc = "Scroll up and center" })
-map("n", "n", "nzzzv", { desc = "Next search result centered" })
-map("n", "N", "Nzzzv", { desc = "Previous search result centered" })
 
 -- Window management (only in regular Neovim)
 if not in_vscode then
@@ -191,18 +193,19 @@ if not in_vscode then
   map("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory" })
   map("n", "<leader>ef", "<cmd>Oil --float<CR>", { desc = "Open file explorer (float)" })
   
-  -- ToggleTerm (Terminal) - Smart toggle that closes other terminals when needed
-  map("n", "<leader>tt", "<cmd>lua smart_toggle_term_default()<CR>", { desc = "Toggle terminal (floating)" })
-  map("n", "<leader>tf", "<cmd>lua smart_toggle_term_float()<CR>", { desc = "Toggle floating terminal" })
-  map("n", "<leader>th", "<cmd>lua smart_toggle_term_horizontal()<CR>", { desc = "Toggle horizontal terminal" })
-  map("n", "<leader>tv", "<cmd>lua smart_toggle_term_vertical()<CR>", { desc = "Toggle vertical terminal" })
-  map("n", "<leader>ts", "<cmd>lua smart_toggle_term_small()<CR>", { desc = "Toggle small terminal below" })
-  map("n", "<leader>tT", "<cmd>lua smart_toggle_term_tab()<CR>", { desc = "Toggle terminal in new tab" })
+  -- ToggleTerm (Terminal) - Exclusive toggle: closes any other open toggleterm
+  -- before opening the target, so only one terminal is on screen at a time.
+  map("n", "<leader>tt", "<cmd>lua toggle_term_default()<CR>", { desc = "Toggle terminal (floating)" })
+  map("n", "<leader>tf", "<cmd>lua toggle_term_float()<CR>", { desc = "Toggle floating terminal" })
+  map("n", "<leader>th", "<cmd>lua toggle_term_horizontal()<CR>", { desc = "Toggle horizontal terminal" })
+  map("n", "<leader>tv", "<cmd>lua toggle_term_vertical()<CR>", { desc = "Toggle vertical terminal" })
+  map("n", "<leader>ts", "<cmd>lua toggle_term_small()<CR>", { desc = "Toggle small terminal below" })
+  map("n", "<leader>tT", "<cmd>lua toggle_term_tab()<CR>", { desc = "Toggle terminal in new tab" })
   
   -- REPL keymaps (requires functions to be defined)
   map("n", "<leader>tg", "<cmd>lua toggle_lazygit()<CR>", { desc = "Toggle Lazygit" })
-  map("n", "<leader>tn", "<cmd>lua toggle_node()<CR>", { desc = "Toggle Node REPL" })
-  map("n", "<leader>tp", "<cmd>lua toggle_python()<CR>", { desc = "Toggle Python REPL" })
+  map("n", "<leader>tN", "<cmd>lua toggle_node()<CR>", { desc = "Toggle Node REPL" })
+  map("n", "<leader>tP", "<cmd>lua toggle_python()<CR>", { desc = "Toggle Python REPL" })
   
   -- Formatting
   map("n", "<leader>lf", function()
@@ -249,51 +252,73 @@ if not in_vscode then
   map("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", { desc = "Accept Claude's changes" })
   map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>", { desc = "Reject Claude's changes" })
   
-  -- Gitsigns (lazy-loaded, so wrapped in pcall)
-  local ok, gs = pcall(require, "gitsigns")
-  if ok then
-    -- Navigation
-    map("n", "]h", function()
-      if vim.wo.diff then return "]h" end
-      vim.schedule(function() gs.next_hunk() end)
-      return "<Ignore>"
-    end, { expr = true, desc = "Next Hunk" })
-    
-    map("n", "[h", function()
-      if vim.wo.diff then return "[h" end
-      vim.schedule(function() gs.prev_hunk() end)
-      return "<Ignore>"
-    end, { expr = true, desc = "Prev Hunk" })
-    
-    -- Alternative navigation (vim-gitgutter compatible)
-    map("n", "]c", function() gs.next_hunk() end, { desc = "Next Hunk (gitgutter)" })
-    map("n", "[c", function() gs.prev_hunk() end, { desc = "Prev Hunk (gitgutter)" })
-    
-    -- Actions
-    map("n", "<leader>hs", gs.stage_hunk, { desc = "Stage Hunk" })
-    map("n", "<leader>hr", gs.reset_hunk, { desc = "Reset Hunk" })
-    map("v", "<leader>hs", function()
-      gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end, { desc = "Stage Hunk" })
-    map("v", "<leader>hr", function()
-      gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end, { desc = "Reset Hunk" })
-    map("n", "<leader>hS", gs.stage_buffer, { desc = "Stage Buffer" })
-    map("n", "<leader>hu", gs.undo_stage_hunk, { desc = "Undo Stage Hunk" })
-    map("n", "<leader>hR", gs.reset_buffer, { desc = "Reset Buffer" })
-    map("n", "<leader>hp", gs.preview_hunk, { desc = "Preview Hunk" })
-    map("n", "<leader>hb", function() gs.blame_line({ full = true }) end, { desc = "Blame Line" })
-    map("n", "<leader>hd", gs.diffthis, { desc = "Diff This" })
-    map("n", "<leader>hD", function() gs.diffthis("~") end, { desc = "Diff This ~" })
-    
-    -- Toggles
-    map("n", "<leader>tb", gs.toggle_current_line_blame, { desc = "Toggle Blame Line" })
-    map("n", "<leader>td", gs.toggle_deleted, { desc = "Toggle Deleted" })
-    map("n", "<leader>uG", gs.toggle_signs, { desc = "Toggle Git Signs" })
-    
-    -- Text object
-    map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select Hunk" })
+  -- Gitsigns
+  local function with_gitsigns(action)
+    return function(...)
+      local ok, gs = pcall(require, "gitsigns")
+      if ok then
+        return gs[action](...)
+      end
+    end
   end
+
+  -- Navigation
+  map("n", "]h", function()
+    if vim.wo.diff then return "]h" end
+    vim.schedule(with_gitsigns("next_hunk"))
+    return "<Ignore>"
+  end, { expr = true, desc = "Next Hunk" })
+
+  map("n", "[h", function()
+    if vim.wo.diff then return "[h" end
+    vim.schedule(with_gitsigns("prev_hunk"))
+    return "<Ignore>"
+  end, { expr = true, desc = "Prev Hunk" })
+
+  -- Alternative navigation (vim-gitgutter compatible)
+  map("n", "]c", with_gitsigns("next_hunk"), { desc = "Next Hunk (gitgutter)" })
+  map("n", "[c", with_gitsigns("prev_hunk"), { desc = "Prev Hunk (gitgutter)" })
+
+  -- Actions
+  map("n", "<leader>hs", with_gitsigns("stage_hunk"), { desc = "Stage Hunk" })
+  map("n", "<leader>hr", with_gitsigns("reset_hunk"), { desc = "Reset Hunk" })
+  map("v", "<leader>hs", function()
+    local ok, gs = pcall(require, "gitsigns")
+    if ok then
+      gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+    end
+  end, { desc = "Stage Hunk" })
+  map("v", "<leader>hr", function()
+    local ok, gs = pcall(require, "gitsigns")
+    if ok then
+      gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+    end
+  end, { desc = "Reset Hunk" })
+  map("n", "<leader>hS", with_gitsigns("stage_buffer"), { desc = "Stage Buffer" })
+  map("n", "<leader>hu", with_gitsigns("undo_stage_hunk"), { desc = "Undo Stage Hunk" })
+  map("n", "<leader>hR", with_gitsigns("reset_buffer"), { desc = "Reset Buffer" })
+  map("n", "<leader>hp", with_gitsigns("preview_hunk"), { desc = "Preview Hunk" })
+  map("n", "<leader>hb", function()
+    local ok, gs = pcall(require, "gitsigns")
+    if ok then
+      gs.blame_line({ full = true })
+    end
+  end, { desc = "Blame Line" })
+  map("n", "<leader>hd", with_gitsigns("diffthis"), { desc = "Diff This" })
+  map("n", "<leader>hD", function()
+    local ok, gs = pcall(require, "gitsigns")
+    if ok then
+      gs.diffthis("~")
+    end
+  end, { desc = "Diff This ~" })
+
+  -- Toggles
+  map("n", "<leader>tb", with_gitsigns("toggle_current_line_blame"), { desc = "Toggle Blame Line" })
+  map("n", "<leader>td", with_gitsigns("toggle_deleted"), { desc = "Toggle Deleted" })
+  map("n", "<leader>uG", with_gitsigns("toggle_signs"), { desc = "Toggle Git Signs" })
+
+  -- Text object
+  map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select Hunk" })
 end
 
 -- Help (available in both VSCode and regular Neovim)
@@ -304,7 +329,7 @@ map("n", "<leader>ht", ":help tips<CR>", { desc = "Vim tips" })
 map("n", "<leader>ho", ":help options<CR>", { desc = "Vim options" })
 map("n", "<leader>ha", ":help autocmd-events<CR>", { desc = "Autocmd events" })
 map("n", "<leader>hf", ":help function-list<CR>", { desc = "Vim functions" })
-map("n", "<leader>hs", ":Telescope help_tags<CR>", { desc = "Search help tags" })
+map("n", "<leader>h/", ":Telescope help_tags<CR>", { desc = "Search help tags" })
 
 -- Visual feedback when yanking text (2025 best practice)
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -427,4 +452,8 @@ function _G.set_terminal_keymaps()
 end
 
 -- Auto-set keymaps when terminal opens
-vim.cmd('autocmd! TermOpen term://*toggleterm#* lua set_terminal_keymaps()')
+vim.api.nvim_create_autocmd("TermOpen", {
+  group = vim.api.nvim_create_augroup("UserToggleTermKeymaps", { clear = true }),
+  pattern = "term://*toggleterm#*",
+  callback = _G.set_terminal_keymaps,
+})

@@ -1,5 +1,11 @@
+-- Disable unused language providers.
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_python3_provider = 0
+
 -- Detect if running in VSCode Neovim
-vim.g.vscode = vim.fn.exists('g:vscode') == 1
+vim.g.vscode = vim.fn.exists("g:vscode") == 1
 
 -- Set leader key to space (must be set before lazy.nvim)
 vim.g.mapleader = " "

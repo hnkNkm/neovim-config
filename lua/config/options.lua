@@ -24,8 +24,11 @@ opt.signcolumn = "yes" -- Always show the sign column
 -- Auto reload files when changed outside of Neovim
 opt.autoread = true -- Automatically read file when changed outside of Neovim
 
+local auto_reload_group = vim.api.nvim_create_augroup("UserAutoReload", { clear = true })
+
 -- Auto reload trigger on focus/buffer switch (less aggressive)
 vim.api.nvim_create_autocmd({"FocusGained", "BufEnter"}, {
+  group = auto_reload_group,
   pattern = "*",
   callback = function()
     -- Only check if not in command mode and not in special buffers
@@ -38,6 +41,7 @@ vim.api.nvim_create_autocmd({"FocusGained", "BufEnter"}, {
 
 -- Notification when file changes (LSP sync is handled by Neovim 0.12 automatically)
 vim.api.nvim_create_autocmd("FileChangedShellPost", {
+  group = auto_reload_group,
   pattern = "*",
   callback = function()
     if vim.bo.buftype == "" then
@@ -48,6 +52,7 @@ vim.api.nvim_create_autocmd("FileChangedShellPost", {
 
 -- More aggressive checktime for external tools (Claude Code, etc.)
 vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
+  group = auto_reload_group,
   pattern = "*",
   callback = function()
     if vim.bo.buftype == "" and vim.fn.mode() ~= "c" then

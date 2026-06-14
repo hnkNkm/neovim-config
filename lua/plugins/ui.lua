@@ -29,6 +29,8 @@ return {
         win_options = {
           signcolumn = "yes:2",
         },
+        -- Auto-refresh oil buffer when files change on disk
+        watch_for_changes = true,
       })
       -- Setup git status after oil is configured
       require("oil-git-status").setup({})
