@@ -53,5 +53,9 @@ require("config.lsp")
 
 -- Set colorscheme (only in regular Neovim, not in VSCode)
 if not vim.g.vscode then
-  vim.cmd([[colorscheme tokyonight]])
+  local ok = pcall(vim.cmd.colorscheme, "tokyonight")
+  if not ok then
+    vim.cmd.colorscheme("default")
+    vim.notify("tokyonight colorscheme is unavailable; using default", vim.log.levels.WARN)
+  end
 end

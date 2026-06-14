@@ -153,6 +153,22 @@ return {
     opts = {
       preset = "modern",
       delay = 300,
+      spec = {
+        { "<leader>a", group = "Claude Code" },
+        { "<leader>b", group = "Buffers" },
+        { "<leader>c", group = "Code" },
+        { "<leader>f", group = "Find" },
+        { "<leader>g", group = "Git" },
+        { "<leader>h", group = "Help / Hunks" },
+        { "<leader>l", group = "LSP" },
+        { "<leader>n", group = "Notifications / Search" },
+        { "<leader>q", group = "Quit / Sessions" },
+        { "<leader>r", group = "Resize" },
+        { "<leader>s", group = "Splits / Substitute" },
+        { "<leader>t", group = "Tabs / Terminal" },
+        { "<leader>u", group = "UI Toggles" },
+        { "<leader>w", group = "Workspace" },
+      },
     },
     keys = {
       {
