@@ -37,31 +37,43 @@ local server_cmds = {
   c3_lsp = "c3-lsp",
 }
 
--- Only enable servers that are available in PATH
-local servers_to_enable = {}
-for server, cmd in pairs(server_cmds) do
-  if vim.fn.executable(cmd) == 1 then
-    table.insert(servers_to_enable, server)
-  end
-end
-
 -- Get capabilities from blink.cmp and apply to all servers
 local ok, blink = pcall(require, "blink.cmp")
-if ok then
-  local capabilities = blink.get_lsp_capabilities()
-  for _, name in ipairs(servers_to_enable) do
-    vim.lsp.config(name, { capabilities = capabilities })
+local capabilities = ok and blink.get_lsp_capabilities() or nil
+local enabled_servers = {}
+
+local function enable_available_servers()
+  local servers_to_enable = {}
+
+  for server, cmd in pairs(server_cmds) do
+    if not enabled_servers[server] and vim.fn.executable(cmd) == 1 then
+      if capabilities then
+        vim.lsp.config(server, { capabilities = capabilities })
+      end
+      table.insert(servers_to_enable, server)
+      enabled_servers[server] = true
+    end
+  end
+
+  if #servers_to_enable > 0 then
+    vim.lsp.enable(servers_to_enable)
   end
 end
 
--- Enable available servers
-if #servers_to_enable > 0 then
-  vim.lsp.enable(servers_to_enable)
-end
+-- Enable servers available in the startup PATH.
+enable_available_servers()
+
+-- direnv.nvim loads project flake environments on VimEnter/DirChanged. Re-check
+-- PATH afterwards so per-project LSP binaries become available without restart.
+vim.api.nvim_create_autocmd("User", {
+  group = vim.api.nvim_create_augroup("UserLspDirenv", { clear = true }),
+  pattern = "DirenvLoaded",
+  callback = enable_available_servers,
+})
 
 -- LspAttach autocmd for buffer-local settings
 vim.api.nvim_create_autocmd("LspAttach", {
-  group = vim.api.nvim_create_augroup("UserLspConfig", {}),
+  group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
   callback = function(ev)
     vim.bo[ev.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
   end,

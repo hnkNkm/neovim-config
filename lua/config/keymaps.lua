@@ -96,7 +96,7 @@ map("n", "<leader>bo", ":%bd|e#|bd#<CR>", { desc = "Close other buffers (keep cu
 
 -- Clear search highlights
 map("n", "<leader>nh", ":nohl<CR>", { desc = "Clear search highlights" })
-map("n", "<Esc>", ":nohl<CR>", { desc = "Clear search highlights" })
+map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
 
 -- Consistent search navigation (n always forward, N always backward)
 map("n", "n", function()
@@ -454,6 +454,6 @@ end
 -- Auto-set keymaps when terminal opens
 vim.api.nvim_create_autocmd("TermOpen", {
   group = vim.api.nvim_create_augroup("UserToggleTermKeymaps", { clear = true }),
-  pattern = "term://*toggleterm#*",
+  pattern = "term://*",
   callback = _G.set_terminal_keymaps,
 })

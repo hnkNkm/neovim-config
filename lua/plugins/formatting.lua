@@ -46,7 +46,9 @@ return {
       }
 
       -- Auto-lint on events
+      local lint_group = vim.api.nvim_create_augroup("UserLint", { clear = true })
       vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+        group = lint_group,
         callback = function()
           -- Only lint if the buffer has a file type configured
           local ft = vim.bo.filetype
