@@ -79,8 +79,6 @@ end, { desc = "Close current buffer (smart)" })
 map("n", "<leader>bb", ":bp<CR>", { desc = "Go to previous buffer" })
 map("n", "<leader>bn", ":bn<CR>", { desc = "Go to next buffer" })
 map("n", "<leader>bl", ":ls<CR>", { desc = "List buffers" })
-map("n", "<Tab>", ":bn<CR>", { desc = "Next buffer" })
-map("n", "<S-Tab>", ":bp<CR>", { desc = "Previous buffer" })
 -- Alternative buffer navigation
 map("n", "]b", ":bn<CR>", { desc = "Next buffer" })
 map("n", "[b", ":bp<CR>", { desc = "Previous buffer" })
@@ -127,9 +125,6 @@ if not in_vscode then
   -- Tab management
   map("n", "<leader>to", ":tabnew<CR>", { desc = "Open new tab" }) -- open new tab
   map("n", "<leader>tx", ":tabclose<CR>", { desc = "Close current tab" }) -- close current tab
-  map("n", "<leader>tn", ":tabnext<CR>", { desc = "Next tab" }) -- next tab
-  map("n", "<leader>tp", ":tabprevious<CR>", { desc = "Previous tab" }) -- previous tab
-
   -- Window navigation (Normal mode)
   map("n", "<C-h>", "<C-w>h", { desc = "Navigate to the left window" })
   map("n", "<C-j>", "<C-w>j", { desc = "Navigate to the bottom window" })
@@ -336,7 +331,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlights text when yanking",
   group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
   callback = function()
-    vim.highlight.on_yank({ higroup = "IncSearch", timeout = 200 })
+    vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
   end,
 })
 
@@ -367,11 +362,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "<leader>cr", vim.lsp.buf.rename, opts("Rename Symbol"))
     map("n", "<leader>rn", vim.lsp.buf.rename, opts("Rename Symbol (alt)"))
     
-    -- Formatting
-    map("n", "<leader>f", function()
-      vim.lsp.buf.format({ async = true })
-    end, opts("Format Document"))
-    
     -- Workspace folders
     map("n", "<leader>wa", vim.lsp.buf.add_workspace_folder, opts("Add Workspace Folder"))
     map("n", "<leader>wr", vim.lsp.buf.remove_workspace_folder, opts("Remove Workspace Folder"))
@@ -380,8 +370,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, opts("List Workspace Folders"))
     
     -- Diagnostics navigation
-    map("n", "[d", vim.diagnostic.goto_prev, opts("Previous Diagnostic"))
-    map("n", "]d", vim.diagnostic.goto_next, opts("Next Diagnostic"))
+    map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts("Previous Diagnostic"))
+    map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts("Next Diagnostic"))
     map("n", "<leader>d", vim.diagnostic.open_float, opts("Show Line Diagnostics"))
     map("n", "<leader>lq", vim.diagnostic.setloclist, opts("Diagnostics to Quickfix"))
   end,

@@ -6,10 +6,6 @@ vim.filetype.add({
     jsx = "javascriptreact",
     tsx = "typescriptreact",
     mdx = "markdown.mdx",
-    -- Configuration files
-    conf = "conf",
-    -- Data files
-    toml = "toml",
     -- Shell scripts
     zsh = "zsh",
     -- Custom extensions
@@ -30,8 +26,6 @@ vim.filetype.add({
     -- Detect based on shebang
     [".*%.env%..*"] = "sh",
     [".*%.conf"] = "conf",
-    -- Detect rc files
-    ["%.?.*rc"] = "json",
   },
 })
 

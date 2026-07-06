@@ -5,10 +5,24 @@ return {
   "coder/claudecode.nvim",
   enabled = not vim.g.vscode, -- Disable in VSCode
   config = function()
+    -- Find claude CLI: check known install locations, fall back to PATH
+    local function find_claude()
+      local candidates = {
+        vim.fn.expand("~/.claude/local/claude"), -- macOS local install
+        vim.fn.expand("~/.local/bin/claude"),    -- Linux install
+      }
+      for _, path in ipairs(candidates) do
+        if vim.fn.executable(path) == 1 then
+          return path
+        end
+      end
+      return "claude"
+    end
+
     require("claudecode").setup({
-      terminal_cmd = "/Users/hnk/.claude/local/claude",
-      terminal = {  -- terminalはテーブルである必要がある
-        provider = "native",  -- Use native terminal instead of snacks.nvim
+      terminal_cmd = find_claude(),
+      terminal = {
+        provider = "native",
       },
       log_level = "info",
     })

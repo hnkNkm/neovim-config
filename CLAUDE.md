@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-VSCode-compatible Neovim configuration using lazy.nvim. Detects `vim.g.vscode` to conditionally load plugins and keymaps.
+VSCode-compatible Neovim configuration using lazy.nvim. Detects `vim.g.vscode` to conditionally load plugins and keymaps. Used on both macOS and Linux (WSL2); system tools (LSP servers, formatters, compilers) are managed with Nix + home-manager and per-project direnv, not from inside Neovim.
 
 ## Architecture
 
@@ -24,9 +24,11 @@ lsp/
 
 Key patterns:
 - Plugins use `enabled = not vim.g.vscode` to disable in VSCode
+- Keymaps are centralized in lua/config/keymaps.lua; LSP keymaps live in its `LspAttach` autocmd, gitsigns maps use a lazy `pcall(require)` wrapper
 - Terminal integration uses toggleterm with custom REPL functions (lua/plugins/terminal.lua)
 - `lua/config/lsp.lua` gates each server behind `vim.fn.executable()` — servers activate
   only when their binary is on PATH (typically supplied by direnv-loaded Nix env)
+- nvim-treesitter uses the `main` branch (new API): no `nvim-treesitter.configs`, highlighting is enabled per-buffer via a `FileType` autocmd (lua/plugins/treesitter.lua). Parser compilation requires the `tree-sitter` CLI and a C compiler (provided via home-manager)
 
 ## Commands
 
@@ -38,6 +40,7 @@ Key patterns:
 :checkhealth vim.lsp    " LSP health
 :LspInfo                " Show attached LSP clients
 :LspLog                 " LSP log
+:ConformInfo            " Debug formatters
 ```
 
 ## LSP Configuration (Neovim 0.12 native)
@@ -54,6 +57,8 @@ API with per-server files under `lsp/*.lua`.
 - blink.cmp supplies LSP capabilities to each enabled server.
 - Currently wired servers: lua_ls, ts_ls, pyright, nil_ls, gopls, zls, jsonls,
   rust_analyzer, denols, elixirls.
+- ts_ls and denols are separated by root markers; ts_ls's custom `root_dir` skips
+  Deno projects so the two never double-attach.
 
 To add a new LSP server:
 1. Add an entry to `server_cmds` in `lua/config/lsp.lua`
@@ -65,4 +70,4 @@ To add a new LSP server:
 The `claudecode.nvim` plugin (lua/plugins/claudecode.lua) provides MCP integration:
 - `<leader>ac` toggles Claude Code terminal
 - `<leader>as` sends visual selection to Claude
-- Uses local Claude CLI at `/Users/hnk/.claude/local/claude`
+- The claude CLI path is auto-detected cross-platform (`~/.claude/local/claude`, `~/.local/bin/claude`, then PATH)
