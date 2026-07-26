@@ -109,7 +109,9 @@ map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
 map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 
 -- Quick word replacement under cursor
-map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word under cursor" })
+-- (<leader>sr, not <leader>s: a map on the bare prefix would add a timeoutlen
+-- delay to the <leader>sv/sh/se/sx split maps)
+map("n", "<leader>sr", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word under cursor" })
 
 -- Center screen after navigation
 map("n", "<C-d>", "<C-d>zz", { desc = "Scroll down and center" })
@@ -260,19 +262,31 @@ if not in_vscode then
   -- Navigation
   map("n", "]h", function()
     if vim.wo.diff then return "]h" end
-    vim.schedule(with_gitsigns("next_hunk"))
+    vim.schedule(function()
+      local ok, gs = pcall(require, "gitsigns")
+      if ok then gs.nav_hunk("next") end
+    end)
     return "<Ignore>"
   end, { expr = true, desc = "Next Hunk" })
 
   map("n", "[h", function()
     if vim.wo.diff then return "[h" end
-    vim.schedule(with_gitsigns("prev_hunk"))
+    vim.schedule(function()
+      local ok, gs = pcall(require, "gitsigns")
+      if ok then gs.nav_hunk("prev") end
+    end)
     return "<Ignore>"
   end, { expr = true, desc = "Prev Hunk" })
 
   -- Alternative navigation (vim-gitgutter compatible)
-  map("n", "]c", with_gitsigns("next_hunk"), { desc = "Next Hunk (gitgutter)" })
-  map("n", "[c", with_gitsigns("prev_hunk"), { desc = "Prev Hunk (gitgutter)" })
+  map("n", "]c", function()
+    local ok, gs = pcall(require, "gitsigns")
+    if ok then gs.nav_hunk("next") end
+  end, { desc = "Next Hunk (gitgutter)" })
+  map("n", "[c", function()
+    local ok, gs = pcall(require, "gitsigns")
+    if ok then gs.nav_hunk("prev") end
+  end, { desc = "Prev Hunk (gitgutter)" })
 
   -- Actions
   map("n", "<leader>hs", with_gitsigns("stage_hunk"), { desc = "Stage Hunk" })
@@ -290,9 +304,12 @@ if not in_vscode then
     end
   end, { desc = "Reset Hunk" })
   map("n", "<leader>hS", with_gitsigns("stage_buffer"), { desc = "Stage Buffer" })
-  map("n", "<leader>hu", with_gitsigns("undo_stage_hunk"), { desc = "Undo Stage Hunk" })
+  -- stage_hunk toggles: running it on a staged hunk un-stages it
+  -- (undo_stage_hunk is deprecated)
+  map("n", "<leader>hu", with_gitsigns("stage_hunk"), { desc = "Undo Stage Hunk (toggle)" })
   map("n", "<leader>hR", with_gitsigns("reset_buffer"), { desc = "Reset Buffer" })
   map("n", "<leader>hp", with_gitsigns("preview_hunk"), { desc = "Preview Hunk" })
+  map("n", "<leader>hi", with_gitsigns("preview_hunk_inline"), { desc = "Preview Hunk Inline" })
   map("n", "<leader>hb", function()
     local ok, gs = pcall(require, "gitsigns")
     if ok then
@@ -307,9 +324,9 @@ if not in_vscode then
     end
   end, { desc = "Diff This ~" })
 
-  -- Toggles
-  map("n", "<leader>tb", with_gitsigns("toggle_current_line_blame"), { desc = "Toggle Blame Line" })
-  map("n", "<leader>td", with_gitsigns("toggle_deleted"), { desc = "Toggle Deleted" })
+  -- Toggles (under <leader>u = UI Toggles, keeping <leader>t for tabs/terminal)
+  map("n", "<leader>ub", with_gitsigns("toggle_current_line_blame"), { desc = "Toggle Blame Line" })
+  map("n", "<leader>uw", with_gitsigns("toggle_word_diff"), { desc = "Toggle Word Diff" })
   map("n", "<leader>uG", with_gitsigns("toggle_signs"), { desc = "Toggle Git Signs" })
 
   -- Text object
@@ -349,7 +366,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "gd", vim.lsp.buf.definition, opts("Go to Definition"))
     map("n", "gi", vim.lsp.buf.implementation, opts("Go to Implementation"))
     map("n", "go", vim.lsp.buf.type_definition, opts("Go to Type Definition"))
-    map("n", "gr", vim.lsp.buf.references, opts("Show References"))
+    -- References: use the built-in grr (Neovim 0.11+ default). A map on bare
+    -- gr would add a timeoutlen delay to grr/grn/gra/gri.
     
     -- Documentation and Info
     map("n", "K", vim.lsp.buf.hover, opts("Hover Documentation"))
@@ -358,7 +376,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     
     -- Code Actions and Refactoring
     map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts("Code Action"))
-    map({ "n", "v" }, "gra", vim.lsp.buf.code_action, opts("Code Action (alt)"))
+    -- gra (code action) is a Neovim 0.11+ default; no custom map needed
     map("n", "<leader>cr", vim.lsp.buf.rename, opts("Rename Symbol"))
     map("n", "<leader>rn", vim.lsp.buf.rename, opts("Rename Symbol (alt)"))
     

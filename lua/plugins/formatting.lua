@@ -20,7 +20,7 @@ return {
         markdown = { "prettier" },
         sh = { "shfmt" },
         bash = { "shfmt" },
-        zsh = { "shfmt" },
+        -- zsh intentionally omitted: shfmt does not support zsh syntax
       },
       format_on_save = {
         timeout_ms = 500,
@@ -50,10 +50,26 @@ return {
       vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
         group = lint_group,
         callback = function()
-          -- Only lint if the buffer has a file type configured
-          local ft = vim.bo.filetype
-          if lint.linters_by_ft[ft] then
-            lint.try_lint()
+          -- Only lint if the buffer has a file type configured, and only run
+          -- linters whose binary is on PATH (they come from direnv/Nix, so a
+          -- project without them would otherwise trigger a warning)
+          local names = lint.linters_by_ft[vim.bo.filetype]
+          if not names then
+            return
+          end
+          local available = vim.tbl_filter(function(name)
+            local linter = lint.linters[name]
+            if type(linter) == "function" then
+              linter = linter()
+            end
+            local cmd = linter and linter.cmd
+            if type(cmd) == "function" then
+              cmd = cmd()
+            end
+            return cmd and vim.fn.executable(cmd) == 1
+          end, names)
+          if #available > 0 then
+            lint.try_lint(available)
           end
         end,
       })

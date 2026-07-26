@@ -52,4 +52,4 @@ lazy/
 tags
 .DS_Store
 
-~/
+~/.direnv/
