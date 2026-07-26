@@ -34,6 +34,16 @@ return {
       })
       -- Setup git status after oil is configured
       require("oil-git-status").setup({})
+      -- oil-git-status only re-runs git on OilEnter/OilMutationComplete; when
+      -- watch_for_changes rerenders the buffer after an external change, its
+      -- TextChanged handler just reapplies the cached (stale) status. Force a
+      -- real git refresh on every rerender.
+      vim.api.nvim_create_autocmd("TextChanged", {
+        pattern = "oil://*",
+        callback = function(args)
+          require("oil-git-status").refresh_buffer(args.buf)
+        end,
+      })
     end,
   },
 
