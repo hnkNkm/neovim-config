@@ -9,12 +9,11 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 - **Modern UI**: Beautiful interface with Tokyo Night theme, status line, and file explorer (in standalone mode)
 - **LSP Support**: Neovim 0.12 native LSP via `vim.lsp.config` / `vim.lsp.enable` and `lsp/*.lua` (in standalone mode). LSP servers are provided by Nix (project `flake.nix` + direnv, or home-manager)
 - **Autocompletion**: Smart code completion with blink.cmp (in standalone mode)
-- **Syntax Highlighting**: Built-in Vim syntax highlighting
+- **Syntax Highlighting**: Treesitter (main branch, per-buffer highlighting)
 - **Terminal Integration**: ToggleTerm with floating terminal and REPL support (in standalone mode)
 - **File Navigation**: Fuzzy finding with Telescope (limited functionality in VSCode)
 - **Git Integration**: Lazygit and Gitsigns for comprehensive Git support (in standalone mode)
 - **Session Management**: Automatic session saving and restoration with Persistence (in standalone mode)
-- **Japanese Input**: SKKeleton integration for native Japanese input support
 - **Claude Code Integration**: AI assistant integration via claudecode.nvim (in standalone mode)
 
 ## Included Plugins
@@ -49,10 +48,12 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 
 - Neovim 0.12 or later
 - Git
-- Nix (for LSP servers; project-local via `flake.nix` + direnv, or global via home-manager)
+- Nix + direnv (for LSP servers; project-local via `flake.nix` + direnv, or global via home-manager)
 - (Optional) Ripgrep for Telescope search
-- (Optional) Deno for SKKeleton (Japanese input)
-- (Optional) SKK dictionaries for Japanese input
+
+This repository ships its own `flake.nix` + `.envrc`: running `direnv allow` in
+`~/.config/nvim` provides `lua-language-server` and `stylua` for editing the
+config itself.
 
 ### Setup
 
@@ -83,7 +84,6 @@ See [neovim-cheatsheet.md](./neovim-cheatsheet.md) for complete key mapping refe
 ### Essential Mappings
 
 - **Leader key**: `<Space>`
-- **Exit insert mode**: `jk` or `ESC`
 - **Save file**: `<leader>w`
 - **Smart quit**: `<leader>q`
 - **Smart buffer close**: `<leader>x`
@@ -93,7 +93,7 @@ See [neovim-cheatsheet.md](./neovim-cheatsheet.md) for complete key mapping refe
 - **File explorer**: `<leader>e`
 - **Find files**: `<leader>ff` (Git-aware)
 - **Live grep**: `<leader>fg`
-- **Buffer navigation**: `Tab`/`Shift-Tab`
+- **Buffer navigation**: `Shift-l`/`Shift-h` (or `]b`/`[b`)
 - **Window navigation**: `Ctrl-h/j/k/l`
 
 ### Features
@@ -101,7 +101,6 @@ See [neovim-cheatsheet.md](./neovim-cheatsheet.md) for complete key mapping refe
 - **Terminal**: `<leader>tt` (floating)
 - **Lazygit**: `<leader>gg`
 - **Comment line**: `gcc`
-- **Japanese input**: `Ctrl-l` (insert mode)
 - **Claude Code**: `<leader>ac`
 - **LSP hover**: `K`
 - **Code action**: `<leader>ca`
@@ -115,13 +114,15 @@ lua/
 ├── config/
 │   ├── options.lua    # Vim options and settings
 │   ├── keymaps.lua    # Centralized key mappings
-│   └── filetypes.lua  # Filetype-specific settings
+│   ├── filetypes.lua  # Filetype-specific settings
+│   └── lsp.lua        # LSP setup (vim.lsp.enable, gated on executables)
 └── plugins/
     ├── ui.lua         # UI plugins (lualine, oil.nvim)
     ├── editor.lua     # Editor enhancements
-    ├── lsp.lua        # LSP configuration
     ├── formatting.lua # Formatters and linters
     └── ...            # Other plugin configurations
+lsp/
+└── <server>.lua       # Per-server config (cmd, filetypes, root_markers)
 ```
 
 ### Adding Custom Settings

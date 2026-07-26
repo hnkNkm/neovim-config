@@ -68,7 +68,7 @@
 - `<Esc>` - 検索ハイライトをクリア
 
 ### 2025年版 便利な操作
-- `<leader>s` - カーソル下の単語を置換
+- `<leader>sr` - カーソル下の単語を置換
 - `J` - 選択範囲を下に移動（ビジュアルモード）
 - `K` - 選択範囲を上に移動（ビジュアルモード）
 - `<C-d>` - 下にスクロールして中央に表示
@@ -77,15 +77,14 @@
 - `N` - 前の検索結果（中央に表示）
 
 ### ヘルプシステム
-- `<leader>hh` - ヘルプを開く / ヘルプタグ検索（Telescope）
-- `<leader>hm` - ヘルプインデックス（全コマンド）/ マニュアルページ（Telescope）
-- `<leader>hk` - ヘルプキーコード / キーマップ表示（Telescope）
+- `<leader>hh` - ヘルプを開く
+- `<leader>hm` - ヘルプインデックス（全コマンド）
+- `<leader>hk` - ヘルプキーコード
 - `<leader>ht` - Vimのヒント
 - `<leader>ho` - Vimオプション
 - `<leader>ha` - オートコマンドイベント
 - `<leader>hf` - Vim関数
-- `<leader>hc` - コマンド一覧（Telescope）
-- `<leader>hs` - ヘルプタグ検索（Telescope）
+- `<leader>h/` - ヘルプタグ検索（Telescope）
 
 ### コメント（Comment.nvim）
 - `gcc` - 行コメントの切り替え
@@ -127,8 +126,7 @@
 ### タブ管理
 - `<leader>to` - 新しいタブを開く
 - `<leader>tx` - 現在のタブを閉じる
-- `<leader>tn` - 次のタブへ
-- `<leader>tp` - 前のタブへ
+- `gt` / `gT` - 次/前のタブへ（Vim標準）
 
 ### ターミナル（ToggleTerm）
 - `<leader>tt` - ターミナルを切り替え
@@ -138,12 +136,12 @@
 - `<leader>ts` - 下にターミナル（固定サイズ）
 - `<leader>tT` - 新しいタブでターミナル
 - `<C-\>` - ターミナルを切り替え（グローバル）
-- `<Esc><Esc>` または `<C-]><C-]>` - ターミナルモードを終了（ダブルプレス）
+- `<Esc>` または `<C-]>` - ターミナルモードを終了
 
 ### REPL（ToggleTerm）
 - `<leader>tg` - Lazygitを切り替え
-- `<leader>tn` - Node REPLを切り替え
-- `<leader>tp` - Python REPLを切り替え
+- `<leader>tN` - Node REPLを切り替え
+- `<leader>tP` - Python REPLを切り替え
 
 ### ファイルエクスプローラー（oil.nvim）
 - `<leader>e` - ファイルエクスプローラーを開く
@@ -184,13 +182,14 @@ LSPがアタッチされている時：
 - `gi` - 実装へ移動
 - `go` - 型定義へ移動
 - `<leader>K` - シグネチャヘルプを表示
-- `gr` - 参照を表示
-- `gra` - コードアクション（代替）
+- `grr` - 参照を表示（Neovim標準）
+- `grn` - シンボルの名前変更（Neovim標準）
+- `gra` - コードアクション（Neovim標準）
+- `gri` - 実装へ移動（Neovim標準）
 - `<leader>ca` - コードアクション
 - `<leader>cr` - シンボルの名前変更
 - `<leader>rn` - シンボルの名前変更（代替）
-- `<leader>f` - ドキュメントをフォーマット
-- `<leader>lf` - ドキュメントをフォーマット（代替）
+- `<leader>lf` - ドキュメントをフォーマット
 - `[d` - 前の診断へ
 - `]d` - 次の診断へ
 - `<leader>d` - 行の診断を表示
@@ -213,8 +212,8 @@ LSPがアタッチされている時：
 - `<F5>` - バッファを再読み込み（F5）
 
 ### バッファ管理
-- `<Tab>` - 次のバッファ
-- `<S-Tab>` - 前のバッファ
+- `<S-l>` - 次のバッファ
+- `<S-h>` - 前のバッファ
 - `]b` - 次のバッファ
 - `[b` - 前のバッファ
 - `<leader>bb` - 前のバッファへ
@@ -327,14 +326,15 @@ Telescope内で：
 - `<leader>hs` - Hunkをステージ
 - `<leader>hr` - Hunkをリセット
 - `<leader>hS` - バッファ全体をステージ
-- `<leader>hu` - ステージを取り消し
+- `<leader>hu` - ステージを取り消し（トグル: ステージ済みHunkで再実行）
 - `<leader>hR` - バッファ全体をリセット
 - `<leader>hp` - Hunkをプレビュー
+- `<leader>hi` - Hunkをインラインプレビュー
 - `<leader>hb` - 行のBlame表示
 - `<leader>hd` - Diff表示
 - `<leader>hD` - Diff表示（HEAD~との比較）
-- `<leader>tb` - Blame行の切り替え
-- `<leader>td` - 削除行の表示切り替え
+- `<leader>ub` - Blame行の切り替え
+- `<leader>uw` - 単語Diffの切り替え
 - `<leader>uG` - Gitサインの切り替え
 
 ### TODOコメントナビゲーション
