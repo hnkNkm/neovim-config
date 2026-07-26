@@ -24,14 +24,13 @@ return {
         direction = "float", -- Default direction
         close_on_exit = true,
         shell = vim.o.shell,
-        hidden = true,
         float_opts = {
           border = "curved",
           winblend = 0,
-          highlights = {
-            border = "Normal",
-            background = "Normal",
-          },
+        },
+        highlights = {
+          FloatBorder = { link = "Normal" },
+          NormalFloat = { link = "Normal" },
         },
         -- Hide terminal buffers from buffer list
         on_create = function(term)
@@ -42,9 +41,13 @@ return {
       -- Custom terminal instances
       local Terminal = require("toggleterm.terminal").Terminal
 
+      -- Custom terminals get explicit high counts (91-93) so their ids never
+      -- collide with the numbered terminals (1-6) used by toggle_exclusive.
+
       -- Lazygit
       local lazygit = Terminal:new({
         cmd = "lazygit",
+        count = 91,
         hidden = true,
         direction = "float",
         on_open = function(term)
@@ -59,6 +62,7 @@ return {
       -- Node REPL
       local node = Terminal:new({
         cmd = "node",
+        count = 92,
         hidden = true,
         direction = "float",
         on_open = function(term)
@@ -73,6 +77,7 @@ return {
       -- Python REPL
       local python = Terminal:new({
         cmd = "python3",
+        count = 93,
         hidden = true,
         direction = "float",
         on_open = function(term)
@@ -90,13 +95,15 @@ return {
       -- already open) causes the new terminal to nest inside the existing one
       -- instead of splitting off the main editor area.
       local function toggle_exclusive(id, cmd)
-        local terms = require("toggleterm.terminal").get_all()
-        local target_is_open = false
+        -- include_hidden=true: lazygit/node/python are created with hidden=true
+        -- and would otherwise be invisible to the exclusive-close sweep
+        local terms = require("toggleterm.terminal").get_all(true)
+        local target = nil
         local closed_other = false
         for _, t in ipairs(terms) do
           if t:is_open() then
             if t.id == id then
-              target_is_open = true
+              target = t
             else
               t:close()
               closed_other = true
@@ -105,9 +112,9 @@ return {
         end
         -- If the target was the only open terminal, close it. If other terminals
         -- were closed above, leave the target visible as the exclusive terminal.
-        if target_is_open and not closed_other then
-          require("toggleterm.terminal").get(id):close()
-        elseif not target_is_open then
+        if target and not closed_other then
+          target:close()
+        elseif not target then
           vim.cmd(cmd)
         end
       end
