@@ -39,6 +39,7 @@ return {
       -- TextChanged handler just reapplies the cached (stale) status. Force a
       -- real git refresh on every rerender.
       vim.api.nvim_create_autocmd("TextChanged", {
+        group = vim.api.nvim_create_augroup("UserOilGitRefresh", { clear = true }),
         pattern = "oil://*",
         callback = function(args)
           require("oil-git-status").refresh_buffer(args.buf)

@@ -135,10 +135,6 @@ return {
         toggle_exclusive(4, "4ToggleTerm direction=vertical")
       end
 
-      function _G.toggle_term_small()
-        toggle_exclusive(5, "5ToggleTerm direction=horizontal size=15")
-      end
-
       function _G.toggle_term_tab()
         toggle_exclusive(6, "6ToggleTerm direction=tab")
       end

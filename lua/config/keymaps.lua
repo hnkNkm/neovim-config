@@ -10,7 +10,11 @@ map("n", "<leader>w", ":w<CR>", { desc = "Save file" })
 
 -- Quit file with leader q (smart quit with buffer switching)
 map("n", "<leader>q", function()
-  local wins = vim.api.nvim_list_wins()
+  -- Count only regular windows: floats (nvim-notify, fidget, blink docs) must
+  -- not make a single-window layout look like a split and trigger :q
+  local wins = vim.tbl_filter(function(w)
+    return vim.api.nvim_win_get_config(w).relative == ""
+  end, vim.api.nvim_list_wins())
   local current_buf = vim.api.nvim_get_current_buf()
   local bufs = vim.api.nvim_list_bufs()
   local valid_bufs = {}
@@ -83,10 +87,10 @@ map("n", "<leader>bl", ":ls<CR>", { desc = "List buffers" })
 map("n", "]b", ":bn<CR>", { desc = "Next buffer" })
 map("n", "[b", ":bp<CR>", { desc = "Previous buffer" })
 
--- Buffer reload
-map("n", "<leader>br", ":e!<CR>", { desc = "Reload current buffer" })
+-- Buffer reload (:edit refuses to drop unsaved changes; use :e! explicitly for that)
+map("n", "<leader>br", "<cmd>edit<CR>", { desc = "Reload current buffer" })
 map("n", "<leader>bR", ":checktime<CR>", { desc = "Check all buffers for changes" })
-map("n", "<F5>", ":e!<CR>", { desc = "Reload buffer (F5)" })
+map("n", "<F5>", "<cmd>edit<CR>", { desc = "Reload buffer (F5)" })
 
 -- Close all buffers
 map("n", "<leader>ba", ":%bd<CR>", { desc = "Close all buffers" })
@@ -140,14 +144,13 @@ if not in_vscode then
   map("n", "<leader>rk", ":resize +5<CR>", { desc = "Increase window height" })
   map("n", "<leader>rj", ":resize -5<CR>", { desc = "Decrease window height" })
   
-  -- Alternative: Use +/- for quick resizing
+  -- Alternative: Use +/- for quick resizing (<leader>se equalizes)
   map("n", "<leader>r+", ":vertical resize +10<CR>", { desc = "Increase width by 10" })
   map("n", "<leader>r-", ":vertical resize -10<CR>", { desc = "Decrease width by 10" })
-  map("n", "<leader>r=", "<C-w>=", { desc = "Make all windows equal size" })
+  
   
   -- Option to maximize current window
   map("n", "<leader>rm", "<C-w>|<C-w>_", { desc = "Maximize current window" })
-  map("n", "<leader>rr", "<C-w>=", { desc = "Restore equal window sizes" })
 
 
   -- Git integration
@@ -188,7 +191,7 @@ if not in_vscode then
   -- Oil (File Explorer - edit filesystem like a buffer)
   map("n", "<leader>e", "<cmd>Oil<CR>", { desc = "Open file explorer" })
   map("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory" })
-  map("n", "<leader>ef", "<cmd>Oil --float<CR>", { desc = "Open file explorer (float)" })
+  map("n", "<leader>E", "<cmd>Oil --float<CR>", { desc = "Open file explorer (float)" })
   
   -- ToggleTerm (Terminal) - Exclusive toggle: closes any other open toggleterm
   -- before opening the target, so only one terminal is on screen at a time.
@@ -196,17 +199,15 @@ if not in_vscode then
   map("n", "<leader>tf", "<cmd>lua toggle_term_float()<CR>", { desc = "Toggle floating terminal" })
   map("n", "<leader>th", "<cmd>lua toggle_term_horizontal()<CR>", { desc = "Toggle horizontal terminal" })
   map("n", "<leader>tv", "<cmd>lua toggle_term_vertical()<CR>", { desc = "Toggle vertical terminal" })
-  map("n", "<leader>ts", "<cmd>lua toggle_term_small()<CR>", { desc = "Toggle small terminal below" })
   map("n", "<leader>tT", "<cmd>lua toggle_term_tab()<CR>", { desc = "Toggle terminal in new tab" })
   
-  -- REPL keymaps (requires functions to be defined)
-  map("n", "<leader>tg", "<cmd>lua toggle_lazygit()<CR>", { desc = "Toggle Lazygit" })
+  -- REPL keymaps (lazygit lives at <leader>gg)
   map("n", "<leader>tN", "<cmd>lua toggle_node()<CR>", { desc = "Toggle Node REPL" })
   map("n", "<leader>tP", "<cmd>lua toggle_python()<CR>", { desc = "Toggle Python REPL" })
   
-  -- Formatting
+  -- Formatting (same conform pipeline as format-on-save)
   map("n", "<leader>lf", function()
-    vim.lsp.buf.format({ async = true })
+    require("conform").format({ async = true, lsp_format = "fallback" })
   end, { desc = "Format document" })
   
   -- Todo Comments Navigation
@@ -231,14 +232,15 @@ if not in_vscode then
   map("n", "<leader>bC", "<cmd>BufferLineCloseRight<CR>", { desc = "Close buffers to the right" })
   map("n", "<leader>bL", "<cmd>BufferLineCloseLeft<CR>", { desc = "Close buffers to the left" })
   
-  -- Session Management (persistence.nvim)
-  map("n", "<leader>qs", function()
+  -- Session Management (persistence.nvim). <leader>S, not <leader>q: a map on
+  -- the bare <leader>q prefix would add a timeoutlen delay to smart quit.
+  map("n", "<leader>Ss", function()
     require("persistence").load()
   end, { desc = "Restore session for current directory" })
-  map("n", "<leader>ql", function()
+  map("n", "<leader>Sl", function()
     require("persistence").load({ last = true })
   end, { desc = "Restore last session" })
-  map("n", "<leader>qd", function()
+  map("n", "<leader>Sd", function()
     require("persistence").stop()
   end, { desc = "Stop session persistence" })
   
@@ -278,15 +280,23 @@ if not in_vscode then
     return "<Ignore>"
   end, { expr = true, desc = "Prev Hunk" })
 
-  -- Alternative navigation (vim-gitgutter compatible)
+  -- Alternative navigation (vim-gitgutter compatible); keeps native ]c/[c in diff mode
   map("n", "]c", function()
-    local ok, gs = pcall(require, "gitsigns")
-    if ok then gs.nav_hunk("next") end
-  end, { desc = "Next Hunk (gitgutter)" })
+    if vim.wo.diff then return "]c" end
+    vim.schedule(function()
+      local ok, gs = pcall(require, "gitsigns")
+      if ok then gs.nav_hunk("next") end
+    end)
+    return "<Ignore>"
+  end, { expr = true, desc = "Next Hunk (gitgutter)" })
   map("n", "[c", function()
-    local ok, gs = pcall(require, "gitsigns")
-    if ok then gs.nav_hunk("prev") end
-  end, { desc = "Prev Hunk (gitgutter)" })
+    if vim.wo.diff then return "[c" end
+    vim.schedule(function()
+      local ok, gs = pcall(require, "gitsigns")
+      if ok then gs.nav_hunk("prev") end
+    end)
+    return "<Ignore>"
+  end, { expr = true, desc = "Prev Hunk (gitgutter)" })
 
   -- Actions
   map("n", "<leader>hs", with_gitsigns("stage_hunk"), { desc = "Stage Hunk" })
@@ -304,9 +314,6 @@ if not in_vscode then
     end
   end, { desc = "Reset Hunk" })
   map("n", "<leader>hS", with_gitsigns("stage_buffer"), { desc = "Stage Buffer" })
-  -- stage_hunk toggles: running it on a staged hunk un-stages it
-  -- (undo_stage_hunk is deprecated)
-  map("n", "<leader>hu", with_gitsigns("stage_hunk"), { desc = "Undo Stage Hunk (toggle)" })
   map("n", "<leader>hR", with_gitsigns("reset_buffer"), { desc = "Reset Buffer" })
   map("n", "<leader>hp", with_gitsigns("preview_hunk"), { desc = "Preview Hunk" })
   map("n", "<leader>hi", with_gitsigns("preview_hunk_inline"), { desc = "Preview Hunk Inline" })
@@ -361,37 +368,33 @@ vim.api.nvim_create_autocmd("LspAttach", {
       return { buffer = ev.buf, desc = "LSP: " .. desc }
     end
     
-    -- Navigation (Core LSP keymaps - 2025 best practices)
+    -- Navigation. Implementation/type definition use the Neovim defaults
+    -- gri/grt, so native gi (resume insert) and go (goto byte) stay intact.
     map("n", "gD", vim.lsp.buf.declaration, opts("Go to Declaration"))
     map("n", "gd", vim.lsp.buf.definition, opts("Go to Definition"))
-    map("n", "gi", vim.lsp.buf.implementation, opts("Go to Implementation"))
-    map("n", "go", vim.lsp.buf.type_definition, opts("Go to Type Definition"))
     -- References: use the built-in grr (Neovim 0.11+ default). A map on bare
     -- gr would add a timeoutlen delay to grr/grn/gra/gri.
-    
+
     -- Documentation and Info
     map("n", "K", vim.lsp.buf.hover, opts("Hover Documentation"))
-    map("n", "<leader>k", vim.lsp.buf.hover, opts("Hover Documentation (alt)"))
     map("n", "<leader>K", vim.lsp.buf.signature_help, opts("Signature Help"))
-    
-    -- Code Actions and Refactoring
+
+    -- Code Actions and Refactoring (grn/gra are Neovim defaults as well)
     map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts("Code Action"))
-    -- gra (code action) is a Neovim 0.11+ default; no custom map needed
     map("n", "<leader>cr", vim.lsp.buf.rename, opts("Rename Symbol"))
-    map("n", "<leader>rn", vim.lsp.buf.rename, opts("Rename Symbol (alt)"))
-    
-    -- Workspace folders
-    map("n", "<leader>wa", vim.lsp.buf.add_workspace_folder, opts("Add Workspace Folder"))
-    map("n", "<leader>wr", vim.lsp.buf.remove_workspace_folder, opts("Remove Workspace Folder"))
-    map("n", "<leader>wl", function()
+
+    -- Workspace folders (under <leader>lw: a bare <leader>w prefix would delay save)
+    map("n", "<leader>lwa", vim.lsp.buf.add_workspace_folder, opts("Add Workspace Folder"))
+    map("n", "<leader>lwr", vim.lsp.buf.remove_workspace_folder, opts("Remove Workspace Folder"))
+    map("n", "<leader>lwl", function()
       print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
     end, opts("List Workspace Folders"))
-    
-    -- Diagnostics navigation
+
+    -- Diagnostics navigation. Line diagnostics float: Neovim default <C-w>d
+    -- (<leader>d is the direnv prefix).
     map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts("Previous Diagnostic"))
     map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts("Next Diagnostic"))
-    map("n", "<leader>d", vim.diagnostic.open_float, opts("Show Line Diagnostics"))
-    map("n", "<leader>lq", vim.diagnostic.setloclist, opts("Diagnostics to Quickfix"))
+    map("n", "<leader>lq", vim.diagnostic.setloclist, opts("Diagnostics to Location List"))
   end,
 })
 
@@ -402,8 +405,8 @@ if not in_vscode then
     local clients = vim.lsp.get_clients({ bufnr = 0 })
     if #clients == 0 then
       local word = vim.fn.expand("<cword>")
-      if word ~= "" then
-        vim.cmd("help " .. word)
+      if word ~= "" and not pcall(vim.cmd.help, word) then
+        vim.notify("No help for " .. word, vim.log.levels.INFO)
       end
     else
       vim.lsp.buf.hover()
@@ -416,12 +419,16 @@ end
 function _G.set_terminal_keymaps()
   local opts = { buffer = 0 }
   
-  -- Get the current buffer name to detect Claude Code
+  -- Get the current buffer name to detect TUI apps that need raw <Esc>
   local bufname = vim.api.nvim_buf_get_name(0)
   local is_claude = bufname:match("claude") ~= nil
-  
-  -- Terminal escape keymaps
-  vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
+  local is_lazygit = bufname:match("lazygit") ~= nil
+
+  -- Terminal escape keymaps. lazygit (cancel/back) and Claude Code (interrupt)
+  -- need <Esc> themselves, so there only <C-]> leaves terminal mode.
+  if not (is_claude or is_lazygit) then
+    vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
+  end
   vim.keymap.set('t', '<C-]>', [[<C-\><C-n>]], opts)
   
   -- Claude Code interruption keybinding
@@ -449,13 +456,13 @@ function _G.set_terminal_keymaps()
   end, { buffer = 0, desc = "Insert newline (Option+Enter)" })
 
   -- Only set navigation keymaps if not in Claude Code terminal
-  -- This prevents conflicts with Claude's input handling
+  -- This prevents conflicts with Claude's input handling. <C-w> is left to the
+  -- shell (delete word); use <C-]> then <C-w> for window commands.
   if not is_claude then
     vim.keymap.set('t', '<C-h>', [[<Cmd>wincmd h<CR>]], opts)
     vim.keymap.set('t', '<C-j>', [[<Cmd>wincmd j<CR>]], opts)
     vim.keymap.set('t', '<C-k>', [[<Cmd>wincmd k<CR>]], opts)
     vim.keymap.set('t', '<C-l>', [[<Cmd>wincmd l<CR>]], opts)
-    vim.keymap.set('t', '<C-w>', [[<C-\><C-n><C-w>]], opts)
   end
 end
 

@@ -49,6 +49,7 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 - Neovim 0.12 or later
 - Git
 - Nix + direnv (for LSP servers; project-local via `flake.nix` + direnv, or global via home-manager)
+- `tree-sitter` CLI + C compiler (to build Treesitter parsers; installation is skipped when the CLI is missing)
 - (Optional) Ripgrep for Telescope search
 
 This repository ships its own `flake.nix` + `.envrc`: running `direnv allow` in

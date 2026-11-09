@@ -13,7 +13,6 @@ vim.filetype.add({
   },
   -- Detect and assign filetype based on filename
   filename = {
-    [".env"] = "sh",
     ["Dockerfile"] = "dockerfile",
     [".dockerignore"] = "gitignore",
     [".eslintrc"] = "json",
@@ -22,10 +21,11 @@ vim.filetype.add({
     ["package.json"] = "json",
   },
   -- Detect and assign filetype based on pattern
+  -- (.env / .env.* use Neovim's native "env" filetype: not sh, so shfmt never
+  -- reformats them on save)
   pattern = {
-    -- Detect based on shebang
-    [".*%.env%..*"] = "sh",
-    [".*%.conf"] = "conf",
+    -- Generic fallback only: specific detections (nginx.conf, ...) win
+    [".*%.conf"] = { "conf", { priority = -math.huge } },
   },
 })
 

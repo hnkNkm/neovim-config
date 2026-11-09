@@ -2,6 +2,7 @@ return {
   -- Treesitter configuration (main branch, new API)
   {
     "nvim-treesitter/nvim-treesitter",
+    enabled = not vim.g.vscode, -- VSCode does its own highlighting
     branch = "main",
     lazy = false,
     build = ":TSUpdate",
@@ -22,8 +23,22 @@ return {
         "yaml",
         "markdown",
         "markdown_inline",
+        -- Languages with a wired LSP server (lua/config/lsp.lua) plus common
+        -- config formats; typescriptreact (.tsx) needs the separate tsx parser
+        "tsx",
+        "go",
+        "rust",
+        "nix",
+        "zig",
+        "elixir",
+        "bash",
+        "toml",
       }
-      require("nvim-treesitter").install(ensure_installed)
+      -- Building parsers needs the tree-sitter CLI (home-manager); without it
+      -- skip installing and keep using the parsers already built
+      if vim.fn.executable("tree-sitter") == 1 then
+        require("nvim-treesitter").install(ensure_installed)
+      end
 
       -- Enable highlighting and indentation per buffer
       vim.api.nvim_create_autocmd("FileType", {

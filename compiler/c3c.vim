@@ -1,4 +1,4 @@
-if exists("c3c")
+if exists("current_compiler")
   finish
 endif
 let current_compiler = "c3c"

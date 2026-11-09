@@ -23,7 +23,7 @@ return {
         -- zsh intentionally omitted: shfmt does not support zsh syntax
       },
       format_on_save = {
-        timeout_ms = 500,
+        timeout_ms = 1500, -- prettier/black cold starts exceed 500ms and get skipped
         lsp_format = "fallback",
       },
     },

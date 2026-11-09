@@ -10,7 +10,9 @@ return {
     opts = {
       keymap = {
         preset = "default",
-        ["<C-y>"] = { "accept", "fallback" },
+        -- <C-y> takes the first item even when nothing is selected; <CR> only
+        -- accepts an explicitly selected item, otherwise it inserts a newline
+        ["<C-y>"] = { "select_and_accept", "fallback" },
         ["<CR>"] = { "accept", "fallback" },
         ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
         ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
@@ -48,7 +50,7 @@ return {
         },
         -- List selection
         list = {
-          selection = { preselect = true, auto_insert = true },
+          selection = { preselect = false, auto_insert = true },
         },
         -- Ghost text (inline preview)
         ghost_text = {

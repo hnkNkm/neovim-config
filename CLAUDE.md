@@ -28,7 +28,7 @@ Key patterns:
 - Terminal integration uses toggleterm with custom REPL functions (lua/plugins/terminal.lua)
 - `lua/config/lsp.lua` gates each server behind `vim.fn.executable()` — servers activate
   only when their binary is on PATH (typically supplied by direnv-loaded Nix env)
-- nvim-treesitter uses the `main` branch (new API): no `nvim-treesitter.configs`, highlighting is enabled per-buffer via a `FileType` autocmd (lua/plugins/treesitter.lua). Parser compilation requires the `tree-sitter` CLI and a C compiler (provided via home-manager)
+- nvim-treesitter uses the `main` branch (new API): no `nvim-treesitter.configs`, highlighting is enabled per-buffer via a `FileType` autocmd (lua/plugins/treesitter.lua). Parser compilation requires the `tree-sitter` CLI and a C compiler (provided via home-manager); `install()` is skipped when the CLI is not on PATH, so missing parsers silently stay missing (one-off: `nix shell nixpkgs#tree-sitter -c nvim`)
 
 ## Commands
 
@@ -38,8 +38,8 @@ Key patterns:
 :source %               " Reload current Lua file
 :messages               " Check for errors
 :checkhealth vim.lsp    " LSP health
-:LspInfo                " Show attached LSP clients
-:LspLog                 " LSP log
+:LspInfo                " Alias for :checkhealth vim.lsp
+:LspRestart             " Also :LspStart / :LspStop
 :ConformInfo            " Debug formatters
 ```
 

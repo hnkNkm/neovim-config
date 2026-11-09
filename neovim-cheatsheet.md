@@ -119,9 +119,8 @@
 - `<leader>rj` - ウィンドウ高さを減らす
 - `<leader>r+` - 幅を10増やす
 - `<leader>r-` - 幅を10減らす
-- `<leader>r=` - 全ウィンドウを均等サイズに
 - `<leader>rm` - 現在のウィンドウを最大化
-- `<leader>rr` - ウィンドウサイズを均等に戻す
+- `<leader>se` - 全ウィンドウを均等サイズに
 
 ### タブ管理
 - `<leader>to` - 新しいタブを開く
@@ -133,20 +132,20 @@
 - `<leader>tf` - フローティングターミナル
 - `<leader>th` - 水平ターミナル
 - `<leader>tv` - 垂直ターミナル
-- `<leader>ts` - 下にターミナル（固定サイズ）
 - `<leader>tT` - 新しいタブでターミナル
 - `<C-\>` - ターミナルを切り替え（グローバル）
-- `<Esc>` または `<C-]>` - ターミナルモードを終了
+- `<Esc>` または `<C-]>` - ターミナルモードを終了（lazygit / Claude Code では `<Esc>` はアプリに渡るので `<C-]>` を使う）
+- `<C-]>` → `<C-w>…` - ターミナルからウィンドウ操作（`<C-w>` 単体はシェルの単語削除）
 
 ### REPL（ToggleTerm）
-- `<leader>tg` - Lazygitを切り替え
+- `<leader>gg` - Lazygitを切り替え
 - `<leader>tN` - Node REPLを切り替え
 - `<leader>tP` - Python REPLを切り替え
 
 ### ファイルエクスプローラー（oil.nvim）
 - `<leader>e` - ファイルエクスプローラーを開く
 - `-` - 親ディレクトリを開く
-- `<leader>ef` - フローティングで開く
+- `<leader>E` - フローティングで開く
 
 Oil内での操作：
 - `<CR>` - ファイル/ディレクトリを開く
@@ -171,34 +170,30 @@ Oil内での操作：
 - `<leader>gs` - Gitステータス
 - `<leader>gg` - Lazygitを開く（フローティング）
 - `<leader>gG` - Lazygitを新しいタブで開く
-- `<leader>tg` - Lazygitの切り替え（ToggleTerm）
 
 ### LSP機能
 LSPがアタッチされている時：
 - `gD` - 宣言へ移動
 - `gd` - 定義へ移動
 - `K` - ホバー情報を表示
-- `<leader>k` - ホバー情報を表示（代替）
-- `gi` - 実装へ移動
-- `go` - 型定義へ移動
+- `gri` - 実装へ移動（Neovim標準）
+- `grt` - 型定義へ移動（Neovim標準）
 - `<leader>K` - シグネチャヘルプを表示
 - `grr` - 参照を表示（Neovim標準）
 - `grn` - シンボルの名前変更（Neovim標準）
 - `gra` - コードアクション（Neovim標準）
-- `gri` - 実装へ移動（Neovim標準）
 - `<leader>ca` - コードアクション
 - `<leader>cr` - シンボルの名前変更
-- `<leader>rn` - シンボルの名前変更（代替）
-- `<leader>lf` - ドキュメントをフォーマット
+- `<leader>lf` - ドキュメントをフォーマット（conform、保存時と同じ）
 - `[d` - 前の診断へ
 - `]d` - 次の診断へ
-- `<leader>d` - 行の診断を表示
-- `<leader>lq` - 診断をクイックフィックスに設定
+- `<C-w>d` - 行の診断を表示（Neovim標準）
+- `<leader>lq` - 診断をロケーションリストに設定
 
 ### LSPワークスペース
-- `<leader>wa` - ワークスペースフォルダを追加
-- `<leader>wr` - ワークスペースフォルダを削除
-- `<leader>wl` - ワークスペースフォルダ一覧
+- `<leader>lwa` - ワークスペースフォルダを追加
+- `<leader>lwr` - ワークスペースフォルダを削除
+- `<leader>lwl` - ワークスペースフォルダ一覧
 
 ### LSP Telescope連携
 - `<leader>ls` - ドキュメントシンボル
@@ -207,9 +202,9 @@ LSPがアタッチされている時：
 - `<leader>lD` - ワークスペース診断
 
 ### バッファ再読み込み
-- `<leader>br` - 現在のバッファを再読み込み
+- `<leader>br` - 現在のバッファを再読み込み（未保存の変更がある場合は確認）
 - `<leader>bR` - 全バッファの変更をチェック
-- `<F5>` - バッファを再読み込み（F5）
+- `<F5>` - バッファを再読み込み（F5、未保存の変更がある場合は確認）
 
 ### バッファ管理
 - `<S-l>` - 次のバッファ
@@ -230,9 +225,9 @@ LSPがアタッチされている時：
 - `<leader>bL` - 左側のバッファを閉じる
 
 ### セッション管理（Persistence）
-- `<leader>qs` - 現在のディレクトリのセッションを復元
-- `<leader>ql` - 最後のセッションを復元
-- `<leader>qd` - セッション永続化を停止
+- `<leader>Ss` - 現在のディレクトリのセッションを復元
+- `<leader>Sl` - 最後のセッションを復元
+- `<leader>Sd` - セッション永続化を停止
 
 ---
 
@@ -248,8 +243,8 @@ LSPがアタッチされている時：
 ### LSP管理（Nix + direnv）
 LSPサーバーはNix（プロジェクトの`flake.nix` + direnv、またはhome-manager）で提供される。
 - `:checkhealth vim.lsp` - LSPの状態を確認
-- `:LspInfo` - アタッチされているLSPクライアントを表示
-- `:LspLog` - LSPログを表示
+- `:LspInfo` - `:checkhealth vim.lsp` の別名
+- `:LspStart` / `:LspStop` / `:LspRestart` - LSPの開始/停止/再起動
 - `<leader>da` - direnv許可（現ディレクトリ）
 - `<leader>dd` - direnv拒否
 - `<leader>dr` - direnv再読み込み
@@ -276,14 +271,16 @@ Oilバッファ内で：
 - `:ToggleTerm direction=vertical` - 垂直ターミナル
 
 ### Telescope
-Telescope内で：
-- `<C-j>/<C-k>` - 選択を下/上に移動
+Telescope内で（プロンプトは挿入モードで開くので、`j`/`k` はそのまま文字として入力される）：
+- `<C-j>/<C-k>` または `<C-n>/<C-p>` - 挿入モードのまま選択を下/上に移動
+- `<Esc>` → `j`/`k` - ノーマルモードに切り替えて選択を移動（`i` で入力に戻る）
 - `<CR>` - 選択を開く
 - `<C-x>` - 水平分割で開く
 - `<C-v>` - 垂直分割で開く
 - `<C-t>` - 新しいタブで開く
 - `<C-q>` - クイックフィックスリストに送る
-- `<Esc>` - Telescopeを閉じる
+- `<C-u>/<C-d>` - プレビューをスクロール
+- `<C-c>`、またはノーマルモードで `<Esc>` - Telescopeを閉じる
 
 ---
 
@@ -321,12 +318,11 @@ Telescope内で：
 - `<leader>ad` - Claudeの変更を拒否
 
 ### Gitsigns（Git統合）
-- `]h` または `]c` - 次のHunk（変更箇所）へ
-- `[h` または `[c` - 前のHunk（変更箇所）へ
-- `<leader>hs` - Hunkをステージ
+- `]h` または `]c` - 次のHunk（変更箇所）へ（diffモードでは `]c` はVim標準の次の差分）
+- `[h` または `[c` - 前のHunk（変更箇所）へ（diffモードでは `[c` はVim標準の前の差分）
+- `<leader>hs` - Hunkをステージ（ステージ済みHunkで再実行するとステージ取り消し）
 - `<leader>hr` - Hunkをリセット
 - `<leader>hS` - バッファ全体をステージ
-- `<leader>hu` - ステージを取り消し（トグル: ステージ済みHunkで再実行）
 - `<leader>hR` - バッファ全体をリセット
 - `<leader>hp` - Hunkをプレビュー
 - `<leader>hi` - Hunkをインラインプレビュー

@@ -23,6 +23,11 @@ opt.splitbelow = true -- Open horizontal splits below
 opt.completeopt = "menuone,noselect" -- Set completion options
 opt.updatetime = 300 -- Faster completion (default is 4000ms)
 opt.signcolumn = "yes" -- Always show the sign column
+opt.inccommand = "split" -- Live preview of :s (e.g. <leader>sr) in a split
+opt.confirm = true -- Ask to save instead of failing on :q/:e with unsaved changes
+-- Session contents for persistence.nvim (no terminal buffers: restoring them
+-- would re-spawn shells / Claude Code)
+opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "help", "globals", "skiprtp" }
 
 -- Auto reload files when changed outside of Neovim
 opt.autoread = true -- Automatically read file when changed outside of Neovim

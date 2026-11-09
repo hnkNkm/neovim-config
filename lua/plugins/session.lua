@@ -7,9 +7,8 @@ return {
     config = function()
       require("persistence").setup({
         dir = vim.fn.expand(vim.fn.stdpath("state") .. "/sessions/"), -- directory where session files are saved
-        options = { "buffers", "curdir", "tabpages", "winsize", "help", "globals", "skiprtp" }, -- sessionoptions used for saving
-        pre_save = nil, -- a function to call before saving the session
-        save_empty = false, -- don't save if there are no open file buffers
+        need = 1, -- don't save sessions without at least one file buffer
+        -- sessionoptions are set in lua/config/options.lua (persistence v3 has no `options`)
       })
 
       -- Keymaps are now centralized in lua/config/keymaps.lua
