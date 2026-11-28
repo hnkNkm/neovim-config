@@ -42,7 +42,7 @@ return {
 
       -- Enable highlighting and indentation per buffer
       vim.api.nvim_create_autocmd("FileType", {
-        group = vim.api.nvim_create_augroup("TreesitterSetup", { clear = true }),
+        group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
         callback = function(ev)
           local lang = vim.treesitter.language.get_lang(ev.match)
           -- language.add returns nil (without throwing) when no parser exists
