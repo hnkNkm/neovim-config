@@ -2,7 +2,7 @@ return {
   -- Telescope for fuzzy finding (load with limited functionality in VSCode)
   {
     "nvim-telescope/telescope.nvim",
-    branch = "0.1.x",
+    version = "*", -- semver tags (v0.2.x); the 0.1.x branch predates nvim-treesitter main
     dependencies = {
       "nvim-lua/plenary.nvim",
       {
