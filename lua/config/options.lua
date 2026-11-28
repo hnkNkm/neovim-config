@@ -69,10 +69,20 @@ vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
   end,
 })
 
--- Backwards compatible LSP commands for Neovim 0.12+
-vim.api.nvim_create_user_command("LspRestart", "lsp restart", { desc = "Restart LSP" })
-vim.api.nvim_create_user_command("LspStop", "lsp stop", { desc = "Stop LSP" })
-vim.api.nvim_create_user_command("LspStart", "lsp enable", { desc = "Start LSP" })
+-- Backwards compatible LSP commands for Neovim 0.12+: optional server names
+-- are forwarded to :lsp restart|stop|enable.
+for name, sub in pairs({ LspRestart = "restart", LspStop = "stop", LspStart = "enable" }) do
+  vim.api.nvim_create_user_command(name, function(o)
+    vim.cmd("lsp " .. sub .. " " .. o.args)
+  end, {
+    nargs = "*",
+    desc = "lsp " .. sub,
+    complete = function(lead)
+      return vim.fn.getcompletion("lsp " .. sub .. " " .. lead, "cmdline")
+    end,
+  })
+end
+
 vim.api.nvim_create_user_command("LspInfo", function()
   vim.cmd("checkhealth vim.lsp")
 end, { desc = "LSP Info" })
