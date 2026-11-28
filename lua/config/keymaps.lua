@@ -8,76 +8,103 @@ local in_vscode = vim.g.vscode
 -- Save file with leader w
 map("n", "<leader>w", ":w<CR>", { desc = "Save file" })
 
--- Quit file with leader q (smart quit with buffer switching)
-map("n", "<leader>q", function()
-  -- Count only regular windows: floats (nvim-notify, fidget, blink docs) must
-  -- not make a single-window layout look like a split and trigger :q
-  local wins = vim.tbl_filter(function(w)
-    return vim.api.nvim_win_get_config(w).relative == ""
-  end, vim.api.nvim_list_wins())
-  local current_buf = vim.api.nvim_get_current_buf()
-  local bufs = vim.api.nvim_list_bufs()
-  local valid_bufs = {}
+-- Buffer helpers shared by <leader>q, <leader>x, <leader>ba and <leader>bo
+local function listed_bufs()
+  return vim.tbl_filter(function(b)
+    return vim.api.nvim_buf_is_loaded(b) and vim.bo[b].buflisted
+  end, vim.api.nvim_list_bufs())
+end
 
-  -- Find all valid buffers (loaded and listed)
-  for _, buf in ipairs(bufs) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
-      table.insert(valid_bufs, buf)
+-- Non-floating windows of the current tabpage only: floats (notify, fidget,
+-- blink docs, toggleterm float, oil float) must not look like a split, and
+-- windows of other tabpages must not trigger :q here.
+local function regular_wins()
+  return vim.tbl_filter(function(w)
+    return vim.api.nvim_win_get_config(w).relative == ""
+  end, vim.api.nvim_tabpage_list_wins(0))
+end
+
+-- Switch to another listed buffer, then delete `buf`. nvim_buf_delete with
+-- force=false honours 'confirm', so modified buffers prompt instead of erroring.
+local function switch_away_and_delete(buf)
+  local others = false
+  for _, b in ipairs(listed_bufs()) do
+    if b ~= buf then
+      others = true
+      break
     end
   end
+  if others then
+    vim.cmd.bnext()
+    if vim.api.nvim_get_current_buf() == buf then
+      vim.cmd.bprevious()
+    end
+  end
+  if vim.api.nvim_get_current_buf() ~= buf then
+    vim.api.nvim_buf_delete(buf, { force = false })
+  end
+end
 
-  -- If more than one window, just close the window
-  if #wins > 1 then
-    vim.cmd("q")
-  -- If only one window and only one buffer, quit all
-  elseif #valid_bufs <= 1 then
-    vim.cmd("qa")
-  -- If only one window but multiple buffers, switch buffer first then delete current
+-- Show a listed buffer in the current window: leaves views like oil, help and
+-- terminals (unlisted buffers) without quitting and without deleting anything.
+local function show_listed_buffer()
+  local alt = vim.fn.bufnr("#")
+  if alt > 0 and vim.bo[alt].buflisted then
+    vim.cmd.buffer(alt)
   else
-    -- Store current buffer to delete it later
-    local buf_to_delete = current_buf
+    vim.cmd.buffer(listed_bufs()[1])
+  end
+end
 
-    -- Try to switch to the next buffer
-    vim.cmd("bnext")
-
-    -- If we're still on the same buffer (means we were on the last buffer), go to previous
-    if vim.api.nvim_get_current_buf() == buf_to_delete then
-      vim.cmd("bprevious")
+-- Quit file with leader q (smart quit with buffer switching)
+map("n", "<leader>q", function()
+  local current_buf = vim.api.nvim_get_current_buf()
+  -- A floating window (toggleterm float, oil --float, notify, ...) is closed
+  -- on its own; it never counts as a split of the layout below.
+  if vim.api.nvim_win_get_config(0).relative ~= "" then
+    vim.cmd.close()
+  elseif #regular_wins() > 1 then
+    vim.cmd("q")
+  elseif not vim.bo[current_buf].buflisted then
+    if #vim.api.nvim_list_tabpages() > 1 then
+      vim.cmd("q") -- closes this tabpage
+    elseif #listed_bufs() > 0 then
+      show_listed_buffer()
+    else
+      vim.cmd("qa")
     end
-
-    -- Now we should be on a different buffer, so delete the original one
-    if vim.api.nvim_get_current_buf() ~= buf_to_delete then
-      vim.api.nvim_buf_delete(buf_to_delete, { force = false })
-    end
+  elseif #listed_bufs() <= 1 then
+    vim.cmd("qa")
+  else
+    switch_away_and_delete(current_buf)
   end
 end, { desc = "Smart quit: close window/buffer or quit all" })
 
+-- Close the current buffer: leave unlisted views (oil/help/terminal) for a
+-- listed buffer first, and always delete: the last listed buffer closes to an
+-- empty buffer. nvim_buf_delete(force=false) still honours 'confirm'.
+local function close_current_buffer()
+  local buf = vim.api.nvim_get_current_buf()
+  if not vim.bo[buf].buflisted then
+    if #listed_bufs() > 0 then
+      show_listed_buffer()
+    end
+  else
+    for _, b in ipairs(listed_bufs()) do
+      if b ~= buf then
+        vim.cmd.bnext()
+        if vim.api.nvim_get_current_buf() == buf then
+          vim.cmd.bprevious()
+        end
+        break
+      end
+    end
+  end
+  vim.api.nvim_buf_delete(buf, { force = false })
+end
+
 -- Close current buffer (smart close - switch to next buffer first)
-map("n", "<leader>x", function()
-  local current_buf = vim.api.nvim_get_current_buf()
-  local bufs = vim.api.nvim_list_bufs()
-  local valid_bufs = {}
-
-  -- Find all valid buffers (loaded and listed)
-  for _, buf in ipairs(bufs) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
-      table.insert(valid_bufs, buf)
-    end
-  end
-
-  -- If there's more than one buffer, switch to another before closing
-  if #valid_bufs > 1 then
-    -- Try to switch to the next or previous buffer
-    vim.cmd("bn")
-    -- If we're still on the same buffer (last buffer), go to previous
-    if vim.api.nvim_get_current_buf() == current_buf then
-      vim.cmd("bp")
-    end
-  end
-
-  -- Now close the original buffer
-  vim.api.nvim_buf_delete(current_buf, { force = false })
-end, { desc = "Close current buffer (smart)" })
+map("n", "<leader>x", close_current_buffer, { desc = "Close current buffer (smart)" })
 
 -- Buffer management (available in all environments)
 map("n", "<leader>bb", ":bp<CR>", { desc = "Go to previous buffer" })
