@@ -430,7 +430,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- References: use the built-in grr (Neovim 0.11+ default). A map on bare
     -- gr would add a timeoutlen delay to grr/grn/gra/gri.
 
-    -- Documentation and Info
+    -- Documentation and Info. after/ftplugin/lua.lua sets a non-default
+    -- 'keywordprg', which makes Neovim skip its automatic hover K, so set it
+    -- explicitly. The callback must be vim.lsp.buf.hover itself: Neovim's
+    -- detach cleanup (reset_defaults) removes exactly that buffer-local map.
     map("n", "K", vim.lsp.buf.hover, opts("Hover Documentation"))
     map("n", "<leader>K", vim.lsp.buf.signature_help, opts("Signature Help"))
 
@@ -456,22 +459,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "<leader>lq", vim.diagnostic.setloclist, opts("Diagnostics to Location List"))
   end,
 })
-
--- K shows help for word under cursor only when LSP is not attached
--- In VSCode, let VSCode handle hover
-if not in_vscode then
-  map("n", "K", function()
-    local clients = vim.lsp.get_clients({ bufnr = 0 })
-    if #clients == 0 then
-      local word = vim.fn.expand("<cword>")
-      if word ~= "" and not pcall(vim.cmd.help, word) then
-        vim.notify("No help for " .. word, vim.log.levels.INFO)
-      end
-    else
-      vim.lsp.buf.hover()
-    end
-  end, { desc = "Show hover info or help for word under cursor" })
-end
 
 -- ToggleTerm Terminal Mode Keymaps (2025 recommended)
 -- Set up terminal-specific keymaps when a terminal opens
