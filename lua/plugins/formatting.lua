@@ -36,6 +36,7 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       local lint = require("lint")
+      local exe = require("config.exe") -- memoized executable(), keyed on $PATH
 
       lint.linters_by_ft = {
         javascript = { "eslint_d" },
@@ -66,7 +67,7 @@ return {
             if type(cmd) == "function" then
               cmd = cmd()
             end
-            return cmd and vim.fn.executable(cmd) == 1
+            return cmd and exe.has(cmd)
           end, names)
           if #available > 0 then
             lint.try_lint(available)
