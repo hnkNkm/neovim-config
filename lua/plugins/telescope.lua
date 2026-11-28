@@ -8,8 +8,13 @@ return {
       {
         "nvim-telescope/telescope-fzf-native.nvim",
         build = "make",
-        cond = function()
-          return vim.fn.executable("make") == 1
+        -- The build product decides, not the build tool: with a bare
+        -- executable("make") check, a built libfzf.so is disabled (and a
+        -- 150-400 ms WSL /mnt/* PATH walk is paid at every startup) whenever
+        -- make is not on PATH. Keep make as the fallback so a fresh machine
+        -- can still build it.
+        cond = function(plugin)
+          return vim.uv.fs_stat(plugin.dir .. "/build/libfzf.so") ~= nil or vim.fn.executable("make") == 1
         end,
       },
       "nvim-tree/nvim-web-devicons",
