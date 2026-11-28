@@ -47,7 +47,12 @@ return {
           local lang = vim.treesitter.language.get_lang(ev.match)
           -- language.add returns nil (without throwing) when no parser exists
           if lang and vim.treesitter.language.add(lang) and pcall(vim.treesitter.start, ev.buf, lang) then
-            vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            -- Only override the ftplugin's indent when nvim-treesitter ships an
+            -- indents query for this language (vim/vimdoc have none, and the
+            -- treesitter expr would flatten them)
+            if #vim.treesitter.query.get_files(lang, "indents") > 0 then
+              vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            end
           end
         end,
       })
