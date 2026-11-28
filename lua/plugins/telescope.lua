@@ -46,17 +46,10 @@ return {
             },
           },
         },
-        extensions = {
-          fzf = {
-            fuzzy = true,
-            override_generic_sorter = true,
-            override_file_sorter = true,
-            case_mode = "smart_case",
-          },
-        },
       })
 
-      -- Load extensions
+      -- Load the extension; its defaults (smart_case, fuzzy, both sorters
+      -- overridden) are what we want, so no `extensions.fzf` table is needed
       pcall(telescope.load_extension, "fzf")
 
       -- Keymaps are now centralized in lua/config/keymaps.lua
