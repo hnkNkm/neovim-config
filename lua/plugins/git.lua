@@ -6,7 +6,7 @@ return {
     event = { "BufReadPre", "BufNewFile" },
     config = function()
       local gs = require("gitsigns")
-      
+
       gs.setup({
         signs = {
           add = { text = "│" },

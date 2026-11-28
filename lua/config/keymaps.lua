@@ -18,14 +18,14 @@ map("n", "<leader>q", function()
   local current_buf = vim.api.nvim_get_current_buf()
   local bufs = vim.api.nvim_list_bufs()
   local valid_bufs = {}
-  
+
   -- Find all valid buffers (loaded and listed)
   for _, buf in ipairs(bufs) do
     if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
       table.insert(valid_bufs, buf)
     end
   end
-  
+
   -- If more than one window, just close the window
   if #wins > 1 then
     vim.cmd("q")
@@ -36,15 +36,15 @@ map("n", "<leader>q", function()
   else
     -- Store current buffer to delete it later
     local buf_to_delete = current_buf
-    
+
     -- Try to switch to the next buffer
     vim.cmd("bnext")
-    
+
     -- If we're still on the same buffer (means we were on the last buffer), go to previous
     if vim.api.nvim_get_current_buf() == buf_to_delete then
       vim.cmd("bprevious")
     end
-    
+
     -- Now we should be on a different buffer, so delete the original one
     if vim.api.nvim_get_current_buf() ~= buf_to_delete then
       vim.api.nvim_buf_delete(buf_to_delete, { force = false })
@@ -57,14 +57,14 @@ map("n", "<leader>x", function()
   local current_buf = vim.api.nvim_get_current_buf()
   local bufs = vim.api.nvim_list_bufs()
   local valid_bufs = {}
-  
+
   -- Find all valid buffers (loaded and listed)
   for _, buf in ipairs(bufs) do
     if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
       table.insert(valid_bufs, buf)
     end
   end
-  
+
   -- If there's more than one buffer, switch to another before closing
   if #valid_bufs > 1 then
     -- Try to switch to the next or previous buffer
@@ -74,7 +74,7 @@ map("n", "<leader>x", function()
       vim.cmd("bp")
     end
   end
-  
+
   -- Now close the original buffer
   vim.api.nvim_buf_delete(current_buf, { force = false })
 end, { desc = "Close current buffer (smart)" })
@@ -136,22 +136,19 @@ if not in_vscode then
   map("n", "<C-j>", "<C-w>j", { desc = "Navigate to the bottom window" })
   map("n", "<C-k>", "<C-w>k", { desc = "Navigate to the top window" })
   map("n", "<C-l>", "<C-w>l", { desc = "Navigate to the right window" })
-  
-  
+
   -- Window resizing (leader + r prefix)
   map("n", "<leader>rh", ":vertical resize -5<CR>", { desc = "Decrease window width" })
   map("n", "<leader>rl", ":vertical resize +5<CR>", { desc = "Increase window width" })
   map("n", "<leader>rk", ":resize +5<CR>", { desc = "Increase window height" })
   map("n", "<leader>rj", ":resize -5<CR>", { desc = "Decrease window height" })
-  
+
   -- Alternative: Use +/- for quick resizing (<leader>se equalizes)
   map("n", "<leader>r+", ":vertical resize +10<CR>", { desc = "Increase width by 10" })
   map("n", "<leader>r-", ":vertical resize -10<CR>", { desc = "Decrease width by 10" })
-  
-  
+
   -- Option to maximize current window
   map("n", "<leader>rm", "<C-w>|<C-w>_", { desc = "Maximize current window" })
-
 
   -- Git integration
   map("n", "<leader>gg", "<cmd>lua toggle_lazygit()<CR>", { desc = "Open lazygit" })
@@ -169,7 +166,12 @@ if not in_vscode then
       builtin.find_files({})
     end
   end, { desc = "Find files (git-aware)" })
-  map("n", "<leader>fa", "<cmd>Telescope find_files follow=true no_ignore=true hidden=true<CR>", { desc = "Find all files" })
+  map(
+    "n",
+    "<leader>fa",
+    "<cmd>Telescope find_files follow=true no_ignore=true hidden=true<CR>",
+    { desc = "Find all files" }
+  )
   map("n", "<leader>fo", "<cmd>Telescope oldfiles<CR>", { desc = "Find old files" })
   map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "Find buffers" })
   map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "Find help tags" })
@@ -177,22 +179,22 @@ if not in_vscode then
   map("n", "<leader>fw", "<cmd>Telescope grep_string<CR>", { desc = "Find word under cursor" })
   map("n", "<leader>fc", "<cmd>Telescope colorscheme enable_preview=true<CR>", { desc = "Find colorscheme" })
   map("n", "<leader>ft", "<cmd>TodoTelescope<CR>", { desc = "Find todos in project" })
-  
+
   -- Git (Telescope)
   map("n", "<leader>gc", "<cmd>Telescope git_commits<CR>", { desc = "Git commits" })
   map("n", "<leader>gs", "<cmd>Telescope git_status<CR>", { desc = "Git status" })
-  
+
   -- LSP (Telescope)
   map("n", "<leader>ls", "<cmd>Telescope lsp_document_symbols<CR>", { desc = "Document symbols" })
   map("n", "<leader>lr", "<cmd>Telescope lsp_references<CR>", { desc = "References" })
   map("n", "<leader>ld", "<cmd>Telescope diagnostics bufnr=0<CR>", { desc = "Document diagnostics" })
   map("n", "<leader>lD", "<cmd>Telescope diagnostics<CR>", { desc = "Workspace diagnostics" })
-  
+
   -- Oil (File Explorer - edit filesystem like a buffer)
   map("n", "<leader>e", "<cmd>Oil<CR>", { desc = "Open file explorer" })
   map("n", "-", "<cmd>Oil<CR>", { desc = "Open parent directory" })
   map("n", "<leader>E", "<cmd>Oil --float<CR>", { desc = "Open file explorer (float)" })
-  
+
   -- ToggleTerm (Terminal) - Exclusive toggle: closes any other open toggleterm
   -- before opening the target, so only one terminal is on screen at a time.
   map("n", "<leader>tt", "<cmd>lua toggle_term_default()<CR>", { desc = "Toggle terminal (floating)" })
@@ -200,16 +202,16 @@ if not in_vscode then
   map("n", "<leader>th", "<cmd>lua toggle_term_horizontal()<CR>", { desc = "Toggle horizontal terminal" })
   map("n", "<leader>tv", "<cmd>lua toggle_term_vertical()<CR>", { desc = "Toggle vertical terminal" })
   map("n", "<leader>tT", "<cmd>lua toggle_term_tab()<CR>", { desc = "Toggle terminal in new tab" })
-  
+
   -- REPL keymaps (lazygit lives at <leader>gg)
   map("n", "<leader>tN", "<cmd>lua toggle_node()<CR>", { desc = "Toggle Node REPL" })
   map("n", "<leader>tP", "<cmd>lua toggle_python()<CR>", { desc = "Toggle Python REPL" })
-  
+
   -- Formatting (same conform pipeline as format-on-save)
   map("n", "<leader>lf", function()
     require("conform").format({ async = true, lsp_format = "fallback" })
   end, { desc = "Format document" })
-  
+
   -- Todo Comments Navigation
   map("n", "]t", function()
     require("todo-comments").jump_next()
@@ -217,12 +219,12 @@ if not in_vscode then
   map("n", "[t", function()
     require("todo-comments").jump_prev()
   end, { desc = "Previous todo comment" })
-  
+
   -- Notify (nvim-notify)
   map("n", "<leader>nd", function()
     require("notify").dismiss({ silent = true, pending = true })
   end, { desc = "Dismiss all notifications" })
-  
+
   -- Bufferline
   map("n", "<leader>bp", "<cmd>BufferLinePick<CR>", { desc = "Pick buffer" })
   map("n", "<leader>bc", "<cmd>BufferLinePickClose<CR>", { desc = "Pick buffer to close" })
@@ -231,7 +233,7 @@ if not in_vscode then
   map("n", "<S-l>", "<cmd>BufferLineCycleNext<CR>", { desc = "Next buffer" })
   map("n", "<leader>bC", "<cmd>BufferLineCloseRight<CR>", { desc = "Close buffers to the right" })
   map("n", "<leader>bL", "<cmd>BufferLineCloseLeft<CR>", { desc = "Close buffers to the left" })
-  
+
   -- Session Management (persistence.nvim). <leader>S, not <leader>q: a map on
   -- the bare <leader>q prefix would add a timeoutlen delay to smart quit.
   map("n", "<leader>Ss", function()
@@ -243,14 +245,14 @@ if not in_vscode then
   map("n", "<leader>Sd", function()
     require("persistence").stop()
   end, { desc = "Stop session persistence" })
-  
+
   -- Claude Code Integration
   map("n", "<leader>ac", "<cmd>ClaudeCode<cr>", { desc = "Toggle Claude Code" })
   map("n", "<leader>af", "<cmd>ClaudeCodeFocus<cr>", { desc = "Focus/Toggle Claude Code" })
   map("v", "<leader>as", "<cmd>ClaudeCodeSend<cr>", { desc = "Send selection to Claude" })
   map("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", { desc = "Accept Claude's changes" })
   map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>", { desc = "Reject Claude's changes" })
-  
+
   -- Gitsigns
   local function with_gitsigns(action)
     return function(...)
@@ -263,37 +265,53 @@ if not in_vscode then
 
   -- Navigation
   map("n", "]h", function()
-    if vim.wo.diff then return "]h" end
+    if vim.wo.diff then
+      return "]h"
+    end
     vim.schedule(function()
       local ok, gs = pcall(require, "gitsigns")
-      if ok then gs.nav_hunk("next") end
+      if ok then
+        gs.nav_hunk("next")
+      end
     end)
     return "<Ignore>"
   end, { expr = true, desc = "Next Hunk" })
 
   map("n", "[h", function()
-    if vim.wo.diff then return "[h" end
+    if vim.wo.diff then
+      return "[h"
+    end
     vim.schedule(function()
       local ok, gs = pcall(require, "gitsigns")
-      if ok then gs.nav_hunk("prev") end
+      if ok then
+        gs.nav_hunk("prev")
+      end
     end)
     return "<Ignore>"
   end, { expr = true, desc = "Prev Hunk" })
 
   -- Alternative navigation (vim-gitgutter compatible); keeps native ]c/[c in diff mode
   map("n", "]c", function()
-    if vim.wo.diff then return "]c" end
+    if vim.wo.diff then
+      return "]c"
+    end
     vim.schedule(function()
       local ok, gs = pcall(require, "gitsigns")
-      if ok then gs.nav_hunk("next") end
+      if ok then
+        gs.nav_hunk("next")
+      end
     end)
     return "<Ignore>"
   end, { expr = true, desc = "Next Hunk (gitgutter)" })
   map("n", "[c", function()
-    if vim.wo.diff then return "[c" end
+    if vim.wo.diff then
+      return "[c"
+    end
     vim.schedule(function()
       local ok, gs = pcall(require, "gitsigns")
-      if ok then gs.nav_hunk("prev") end
+      if ok then
+        gs.nav_hunk("prev")
+      end
     end)
     return "<Ignore>"
   end, { expr = true, desc = "Prev Hunk (gitgutter)" })
@@ -367,7 +385,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local function opts(desc)
       return { buffer = ev.buf, desc = "LSP: " .. desc }
     end
-    
+
     -- Navigation. Implementation/type definition use the Neovim defaults
     -- gri/grt, so native gi (resume insert) and go (goto byte) stay intact.
     map("n", "gD", vim.lsp.buf.declaration, opts("Go to Declaration"))
@@ -392,8 +410,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
     -- Diagnostics navigation. Line diagnostics float: Neovim default <C-w>d
     -- (<leader>d is the direnv prefix).
-    map("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, opts("Previous Diagnostic"))
-    map("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, opts("Next Diagnostic"))
+    map("n", "[d", function()
+      vim.diagnostic.jump({ count = -1, float = true })
+    end, opts("Previous Diagnostic"))
+    map("n", "]d", function()
+      vim.diagnostic.jump({ count = 1, float = true })
+    end, opts("Next Diagnostic"))
     map("n", "<leader>lq", vim.diagnostic.setloclist, opts("Diagnostics to Location List"))
   end,
 })
@@ -418,7 +440,7 @@ end
 -- Set up terminal-specific keymaps when a terminal opens
 function _G.set_terminal_keymaps()
   local opts = { buffer = 0 }
-  
+
   -- Get the current buffer name to detect TUI apps that need raw <Esc>
   local bufname = vim.api.nvim_buf_get_name(0)
   local is_claude = bufname:match("claude") ~= nil
@@ -427,31 +449,31 @@ function _G.set_terminal_keymaps()
   -- Terminal escape keymaps. lazygit (cancel/back) and Claude Code (interrupt)
   -- need <Esc> themselves, so there only <C-]> leaves terminal mode.
   if not (is_claude or is_lazygit) then
-    vim.keymap.set('t', '<esc>', [[<C-\><C-n>]], opts)
+    vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], opts)
   end
-  vim.keymap.set('t', '<C-]>', [[<C-\><C-n>]], opts)
-  
+  vim.keymap.set("t", "<C-]>", [[<C-\><C-n>]], opts)
+
   -- Claude Code interruption keybinding
   -- Use Ctrl+Q to send raw Escape to the terminal (interrupts Claude Code)
-  vim.keymap.set('t', '<C-q>', function()
+  vim.keymap.set("t", "<C-q>", function()
     local chan = vim.b.terminal_job_id
     if chan then
-      vim.fn.chansend(chan, '\27') -- Send ESC character (ASCII 27)
+      vim.fn.chansend(chan, "\27") -- Send ESC character (ASCII 27)
     end
   end, { buffer = 0, desc = "Interrupt Claude Code (Ctrl+Q)" })
-  
+
   -- Shift+Enter and Option+Enter for newline (multi-line input)
-  vim.keymap.set('t', '<S-CR>', function()
+  vim.keymap.set("t", "<S-CR>", function()
     local chan = vim.b.terminal_job_id
     if chan then
-      vim.fn.chansend(chan, '\n')
+      vim.fn.chansend(chan, "\n")
     end
   end, { buffer = 0, desc = "Insert newline (Shift+Enter)" })
 
-  vim.keymap.set('t', '<M-CR>', function()
+  vim.keymap.set("t", "<M-CR>", function()
     local chan = vim.b.terminal_job_id
     if chan then
-      vim.fn.chansend(chan, '\n')
+      vim.fn.chansend(chan, "\n")
     end
   end, { buffer = 0, desc = "Insert newline (Option+Enter)" })
 
@@ -459,10 +481,10 @@ function _G.set_terminal_keymaps()
   -- This prevents conflicts with Claude's input handling. <C-w> is left to the
   -- shell (delete word); use <C-]> then <C-w> for window commands.
   if not is_claude then
-    vim.keymap.set('t', '<C-h>', [[<Cmd>wincmd h<CR>]], opts)
-    vim.keymap.set('t', '<C-j>', [[<Cmd>wincmd j<CR>]], opts)
-    vim.keymap.set('t', '<C-k>', [[<Cmd>wincmd k<CR>]], opts)
-    vim.keymap.set('t', '<C-l>', [[<Cmd>wincmd l<CR>]], opts)
+    vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
+    vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
+    vim.keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)
+    vim.keymap.set("t", "<C-l>", [[<Cmd>wincmd l<CR>]], opts)
   end
 end
 

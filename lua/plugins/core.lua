@@ -13,6 +13,6 @@ return {
           floats = "transparent", -- Style for floating windows
         },
       })
-     end,
-   },
+    end,
+  },
 }

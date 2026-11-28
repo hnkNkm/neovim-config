@@ -35,13 +35,13 @@ opt.autoread = true -- Automatically read file when changed outside of Neovim
 local auto_reload_group = vim.api.nvim_create_augroup("UserAutoReload", { clear = true })
 
 -- Auto reload trigger on focus/buffer switch (less aggressive)
-vim.api.nvim_create_autocmd({"FocusGained", "BufEnter"}, {
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
   group = auto_reload_group,
   pattern = "*",
   callback = function()
     -- Only check if not in command mode and not in special buffers
     local buftype = vim.bo.buftype
-    if vim.fn.mode() ~= 'c' and buftype == "" then
+    if vim.fn.mode() ~= "c" and buftype == "" then
       vim.cmd("checktime")
     end
   end,

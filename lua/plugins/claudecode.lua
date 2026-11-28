@@ -9,7 +9,7 @@ return {
     local function find_claude()
       local candidates = {
         vim.fn.expand("~/.claude/local/claude"), -- macOS local install
-        vim.fn.expand("~/.local/bin/claude"),    -- Linux install
+        vim.fn.expand("~/.local/bin/claude"), -- Linux install
       }
       for _, path in ipairs(candidates) do
         if vim.fn.executable(path) == 1 then

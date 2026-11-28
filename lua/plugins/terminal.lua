@@ -8,9 +8,9 @@ return {
       require("toggleterm").setup({
         size = function(term)
           if term.direction == "horizontal" then
-            return 15  -- Height for horizontal split
+            return 15 -- Height for horizontal split
           elseif term.direction == "vertical" then
-            return vim.o.columns * 0.4  -- Width for vertical split (40%)
+            return vim.o.columns * 0.4 -- Width for vertical split (40%)
           end
         end,
         open_mapping = [[<c-\>]], -- Ctrl+\ to toggle terminal

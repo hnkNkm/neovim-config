@@ -8,11 +8,11 @@ return {
       require("lualine").setup({
         options = {
           theme = "tokyonight", -- Use theme from colorscheme plugin
-           -- See lualine documentation for more options
-         },
-       })
-     end,
-   },
+          -- See lualine documentation for more options
+        },
+      })
+    end,
+  },
 
   -- File explorer (oil.nvim - edit filesystem like a buffer)
   {

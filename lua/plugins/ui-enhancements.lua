@@ -62,7 +62,7 @@ return {
             local icon = level:match("error") and " " or " "
             return " " .. icon .. count
           end,
-          offsets = {},  -- oil.nvim uses buffers, not sidebar
+          offsets = {}, -- oil.nvim uses buffers, not sidebar
           color_icons = true, -- whether or not to add the filetype icon highlights
           show_buffer_icons = true, -- disable filetype icons for buffers
           show_buffer_close_icons = true,
@@ -163,7 +163,7 @@ return {
   {
     "nvim-tree/nvim-web-devicons",
     enabled = not vim.g.vscode,
-    lazy = false,  -- Load early since many plugins depend on it
+    lazy = false, -- Load early since many plugins depend on it
     config = function()
       require("nvim-web-devicons").setup({
         -- Override default icons
