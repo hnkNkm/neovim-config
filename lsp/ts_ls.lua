@@ -1,17 +1,15 @@
 return {
   cmd = { "typescript-language-server", "--stdio" },
   filetypes = { "javascript", "javascriptreact", "javascript.jsx", "typescript", "typescriptreact", "typescript.tsx" },
-  root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
-  -- Skip Node TS server when inside a Deno project (denols handles it instead).
+  -- Nearest project marker wins: a stray ancestor deno.lock must not disable
+  -- ts_ls for a nested Node project, and a tie between markers goes to Deno.
+  -- Marker-less files fall back to the .git root, then to the cwd.
   root_dir = function(bufnr, on_dir)
-    local fname = vim.api.nvim_buf_get_name(bufnr)
-    local deno_root = vim.fs.root(fname, { "deno.json", "deno.jsonc", "deno.lock" })
-    if deno_root then
+    local node = vim.fs.root(bufnr, { { "package.json", "tsconfig.json", "jsconfig.json" } })
+    local deno = vim.fs.root(bufnr, { { "deno.json", "deno.jsonc", "deno.lock" } })
+    if deno and (not node or #deno >= #node) then
       return
     end
-    local root = vim.fs.root(fname, { "tsconfig.json", "jsconfig.json", "package.json", ".git" })
-    if root then
-      on_dir(root)
-    end
+    on_dir(node or vim.fs.root(bufnr, ".git") or vim.fn.getcwd())
   end,
 }
