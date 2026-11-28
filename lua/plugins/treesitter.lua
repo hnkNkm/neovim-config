@@ -33,6 +33,15 @@ return {
         "elixir",
         "bash",
         "toml",
+        -- Filetypes of the wired LSP servers that were missing: heex/eex
+        -- (elixirls), gomod/gowork/gotmpl (gopls); zsh is mapped in
+        -- lua/config/filetypes.lua
+        "heex",
+        "eex",
+        "gomod",
+        "gowork",
+        "gotmpl",
+        "zsh",
       }
       -- Building parsers needs the tree-sitter CLI (home-manager); without it
       -- skip installing and keep using the parsers already built
