@@ -300,90 +300,43 @@ if not in_vscode then
     end
   end
 
-  -- Navigation
-  map("n", "]h", function()
-    if vim.wo.diff then
-      return "]h"
-    end
-    vim.schedule(function()
-      local ok, gs = pcall(require, "gitsigns")
-      if ok then
-        gs.nav_hunk("next")
+  -- Navigation: in diff mode the native ]c/[c motions work (and honour the
+  -- count); outside a diff, gitsigns.nav_hunk reads vim.v.count1 itself.
+  local function hunk_nav(dir, native)
+    return function()
+      if vim.wo.diff then
+        return vim.cmd.normal({ vim.v.count1 .. native, bang = true })
       end
-    end)
-    return "<Ignore>"
-  end, { expr = true, desc = "Next Hunk" })
+      with_gitsigns("nav_hunk")(dir)
+    end
+  end
 
-  map("n", "[h", function()
-    if vim.wo.diff then
-      return "[h"
-    end
-    vim.schedule(function()
-      local ok, gs = pcall(require, "gitsigns")
-      if ok then
-        gs.nav_hunk("prev")
-      end
-    end)
-    return "<Ignore>"
-  end, { expr = true, desc = "Prev Hunk" })
+  map("n", "]h", hunk_nav("next", "]c"), { desc = "Next Hunk" })
+  map("n", "[h", hunk_nav("prev", "[c"), { desc = "Prev Hunk" })
 
-  -- Alternative navigation (vim-gitgutter compatible); keeps native ]c/[c in diff mode
-  map("n", "]c", function()
-    if vim.wo.diff then
-      return "]c"
-    end
-    vim.schedule(function()
-      local ok, gs = pcall(require, "gitsigns")
-      if ok then
-        gs.nav_hunk("next")
-      end
-    end)
-    return "<Ignore>"
-  end, { expr = true, desc = "Next Hunk (gitgutter)" })
-  map("n", "[c", function()
-    if vim.wo.diff then
-      return "[c"
-    end
-    vim.schedule(function()
-      local ok, gs = pcall(require, "gitsigns")
-      if ok then
-        gs.nav_hunk("prev")
-      end
-    end)
-    return "<Ignore>"
-  end, { expr = true, desc = "Prev Hunk (gitgutter)" })
+  -- Alternative navigation (vim-gitgutter compatible)
+  map("n", "]c", hunk_nav("next", "]c"), { desc = "Next Hunk (gitgutter)" })
+  map("n", "[c", hunk_nav("prev", "[c"), { desc = "Prev Hunk (gitgutter)" })
 
   -- Actions
   map("n", "<leader>hs", with_gitsigns("stage_hunk"), { desc = "Stage Hunk" })
   map("n", "<leader>hr", with_gitsigns("reset_hunk"), { desc = "Reset Hunk" })
   map("x", "<leader>hs", function()
-    local ok, gs = pcall(require, "gitsigns")
-    if ok then
-      gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end
+    with_gitsigns("stage_hunk")({ vim.fn.line("."), vim.fn.line("v") })
   end, { desc = "Stage Hunk" })
   map("x", "<leader>hr", function()
-    local ok, gs = pcall(require, "gitsigns")
-    if ok then
-      gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
-    end
+    with_gitsigns("reset_hunk")({ vim.fn.line("."), vim.fn.line("v") })
   end, { desc = "Reset Hunk" })
   map("n", "<leader>hS", with_gitsigns("stage_buffer"), { desc = "Stage Buffer" })
   map("n", "<leader>hR", with_gitsigns("reset_buffer"), { desc = "Reset Buffer" })
   map("n", "<leader>hp", with_gitsigns("preview_hunk"), { desc = "Preview Hunk" })
   map("n", "<leader>hi", with_gitsigns("preview_hunk_inline"), { desc = "Preview Hunk Inline" })
   map("n", "<leader>hb", function()
-    local ok, gs = pcall(require, "gitsigns")
-    if ok then
-      gs.blame_line({ full = true })
-    end
+    with_gitsigns("blame_line")({ full = true })
   end, { desc = "Blame Line" })
   map("n", "<leader>hd", with_gitsigns("diffthis"), { desc = "Diff This" })
   map("n", "<leader>hD", function()
-    local ok, gs = pcall(require, "gitsigns")
-    if ok then
-      gs.diffthis("~")
-    end
+    with_gitsigns("diffthis")("~")
   end, { desc = "Diff This ~" })
 
   -- Toggles (under <leader>u = UI Toggles, keeping <leader>t for tabs/terminal)
