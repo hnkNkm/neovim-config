@@ -110,10 +110,6 @@ map("n", "<leader>x", close_current_buffer, { desc = "Close current buffer (smar
 map("n", "<leader>bb", ":bp<CR>", { desc = "Go to previous buffer" })
 map("n", "<leader>bn", ":bn<CR>", { desc = "Go to next buffer" })
 map("n", "<leader>bl", ":ls<CR>", { desc = "List buffers" })
--- Alternative buffer navigation
-map("n", "]b", ":bn<CR>", { desc = "Next buffer" })
-map("n", "[b", ":bp<CR>", { desc = "Previous buffer" })
-
 -- Buffer reload (:edit refuses to drop unsaved changes; use :e! explicitly for that)
 map("n", "<leader>br", "<cmd>edit<CR>", { desc = "Reload current buffer" })
 map("n", "<leader>bR", ":checktime<CR>", { desc = "Check all buffers for changes" })
