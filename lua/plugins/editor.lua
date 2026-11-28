@@ -45,6 +45,7 @@ return {
         { "<leader>a", group = "Claude Code" },
         { "<leader>b", group = "Buffers" },
         { "<leader>c", group = "Code" },
+        { "<leader>d", group = "Direnv" },
         { "<leader>f", group = "Find" },
         { "<leader>g", group = "Git" },
         { "<leader>h", group = "Help / Hunks" },
