@@ -109,8 +109,8 @@ map("n", "N", function()
 end, { expr = true, desc = "Previous search result centered" })
 
 -- Visual line movement (move selected lines up/down)
-map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+map("x", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+map("x", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 
 -- Quick word replacement under cursor
 -- (<leader>sr, not <leader>s: a map on the bare prefix would add a timeoutlen
@@ -249,7 +249,7 @@ if not in_vscode then
   -- Claude Code Integration
   map("n", "<leader>ac", "<cmd>ClaudeCode<cr>", { desc = "Toggle Claude Code" })
   map("n", "<leader>af", "<cmd>ClaudeCodeFocus<cr>", { desc = "Focus/Toggle Claude Code" })
-  map("v", "<leader>as", "<cmd>ClaudeCodeSend<cr>", { desc = "Send selection to Claude" })
+  map("x", "<leader>as", "<cmd>ClaudeCodeSend<cr>", { desc = "Send selection to Claude" })
   map("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", { desc = "Accept Claude's changes" })
   map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>", { desc = "Reject Claude's changes" })
 
@@ -319,13 +319,13 @@ if not in_vscode then
   -- Actions
   map("n", "<leader>hs", with_gitsigns("stage_hunk"), { desc = "Stage Hunk" })
   map("n", "<leader>hr", with_gitsigns("reset_hunk"), { desc = "Reset Hunk" })
-  map("v", "<leader>hs", function()
+  map("x", "<leader>hs", function()
     local ok, gs = pcall(require, "gitsigns")
     if ok then
       gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
     end
   end, { desc = "Stage Hunk" })
-  map("v", "<leader>hr", function()
+  map("x", "<leader>hr", function()
     local ok, gs = pcall(require, "gitsigns")
     if ok then
       gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
@@ -398,7 +398,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "<leader>K", vim.lsp.buf.signature_help, opts("Signature Help"))
 
     -- Code Actions and Refactoring (grn/gra are Neovim defaults as well)
-    map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts("Code Action"))
+    map({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, opts("Code Action"))
     map("n", "<leader>cr", vim.lsp.buf.rename, opts("Rename Symbol"))
 
     -- Workspace folders (under <leader>lw: a bare <leader>w prefix would delay save)
