@@ -43,10 +43,25 @@ return {
         "gotmpl",
         "zsh",
       }
-      -- Building parsers needs the tree-sitter CLI (home-manager); without it
-      -- skip installing and keep using the parsers already built
-      if vim.fn.executable("tree-sitter") == 1 then
-        require("nvim-treesitter").install(ensure_installed)
+      -- Only when a parser is missing, probe for the tree-sitter CLI off the
+      -- main thread: a failing executable() walks every WSL /mnt/* PATH entry
+      -- (100-200 ms here), and vim.system of a bare command would pay the same
+      -- walk before returning, so spawn a shell to do the lookup.
+      local installed = {}
+      for _, lang in ipairs(require("nvim-treesitter").get_installed("parsers")) do
+        installed[lang] = true
+      end
+      local missing = vim.tbl_filter(function(lang)
+        return not installed[lang]
+      end, ensure_installed)
+      if #missing > 0 then
+        vim.system({ "sh", "-c", "command -v tree-sitter" }, {}, function(obj)
+          if obj.code == 0 then
+            vim.schedule(function()
+              require("nvim-treesitter").install(missing)
+            end)
+          end
+        end)
       end
 
       -- Enable highlighting and indentation per buffer
