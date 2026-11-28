@@ -8,13 +8,8 @@ return {
       autopairs.setup({
         disable_filetype = { "TelescopePrompt", "vim" },
         fast_wrap = {
-          map = "<M-e>", -- Alt+e to wrap with brackets
-          chars = { "{", "[", "(", '"', "'" },
+          -- The default pattern minus the backtick (`` ` `` stays a plain key)
           pattern = string.gsub([[ [%'%"%)%>%]%)%}%,] ]], "%s+", ""),
-          offset = 0, -- Offset from pattern match
-          end_key = "$",
-          keys = "qwertyuiopzxcvbnmasdfghjkl",
-          check_comma = true,
           highlight = "PmenuSel",
           highlight_grey = "LineNr",
         },
