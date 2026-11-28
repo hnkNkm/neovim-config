@@ -10,32 +10,13 @@ return {
           if term.direction == "horizontal" then
             return 15 -- Height for horizontal split
           elseif term.direction == "vertical" then
-            return vim.o.columns * 0.4 -- Width for vertical split (40%)
+            return math.floor(vim.o.columns * 0.4) -- Width for vertical split (40%)
           end
         end,
         open_mapping = [[<c-\>]], -- Ctrl+\ to toggle terminal
-        hide_numbers = true,
-        shade_filetypes = {},
-        shade_terminals = true,
-        shading_factor = 2,
-        start_in_insert = true,
         insert_mappings = false, -- Disable to avoid conflicts with Claude Code
-        persist_size = true,
         direction = "float", -- Default direction
-        close_on_exit = true,
-        shell = vim.o.shell,
-        float_opts = {
-          border = "curved",
-          winblend = 0,
-        },
-        highlights = {
-          FloatBorder = { link = "Normal" },
-          NormalFloat = { link = "Normal" },
-        },
-        -- Hide terminal buffers from buffer list
-        on_create = function(term)
-          vim.opt_local.buflisted = false
-        end,
+        float_opts = { border = "curved" },
       })
 
       -- Custom terminal instances
@@ -50,9 +31,6 @@ return {
         count = 91,
         hidden = true,
         direction = "float",
-        on_open = function(term)
-          vim.opt_local.buflisted = false
-        end,
       })
 
       function _G.toggle_lazygit()
@@ -65,9 +43,6 @@ return {
         count = 92,
         hidden = true,
         direction = "float",
-        on_open = function(term)
-          vim.opt_local.buflisted = false
-        end,
       })
 
       function _G.toggle_node()
@@ -80,9 +55,6 @@ return {
         count = 93,
         hidden = true,
         direction = "float",
-        on_open = function(term)
-          vim.opt_local.buflisted = false
-        end,
       })
 
       function _G.toggle_python()
