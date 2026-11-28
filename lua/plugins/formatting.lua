@@ -6,6 +6,9 @@ return {
     event = { "BufWritePre" },
     cmd = { "ConformInfo" },
     opts = {
+      -- Missing formatters (Nix-provided) must degrade silently: conform would
+      -- otherwise warn "Formatters unavailable for <ft> file" once per filetype
+      notify_no_formatters = false,
       formatters_by_ft = {
         lua = { "stylua" },
         python = { "black" },
@@ -16,6 +19,7 @@ return {
         css = { "prettier" },
         html = { "prettier" },
         json = { "prettier" },
+        jsonc = { "prettier" },
         yaml = { "prettier" },
         markdown = { "prettier" },
         sh = { "shfmt" },
