@@ -14,6 +14,11 @@ vim.diagnostic.config({
     border = "rounded",
     source = true,
   },
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+    end,
+  },
 })
 
 -- server name -> executable. A server is probed (memoized, see config.exe) and

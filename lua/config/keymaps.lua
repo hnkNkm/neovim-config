@@ -401,14 +401,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
       print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
     end, opts("List Workspace Folders"))
 
-    -- Diagnostics navigation. Line diagnostics float: Neovim default <C-w>d
-    -- (<leader>d is the direnv prefix).
-    map("n", "[d", function()
-      vim.diagnostic.jump({ count = -1, float = true })
-    end, opts("Previous Diagnostic"))
-    map("n", "]d", function()
-      vim.diagnostic.jump({ count = 1, float = true })
-    end, opts("Next Diagnostic"))
+    -- Diagnostics navigation uses the Neovim defaults ]d/[d (count-aware, in
+    -- every buffer); vim.diagnostic.config's jump.on_jump opens the float.
+    -- (<leader>d is the direnv prefix; <C-w>d shows the line diagnostic.)
     map("n", "<leader>lq", vim.diagnostic.setloclist, opts("Diagnostics to Location List"))
   end,
 })
