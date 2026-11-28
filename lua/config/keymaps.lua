@@ -119,9 +119,23 @@ map("n", "<leader>br", "<cmd>edit<CR>", { desc = "Reload current buffer" })
 map("n", "<leader>bR", ":checktime<CR>", { desc = "Check all buffers for changes" })
 map("n", "<F5>", "<cmd>edit<CR>", { desc = "Reload buffer (F5)" })
 
--- Close all buffers
-map("n", "<leader>ba", ":%bd<CR>", { desc = "Close all buffers" })
-map("n", "<leader>bo", ":%bd|e#|bd#<CR>", { desc = "Close other buffers (keep current)" })
+-- Close listed normal buffers only: no terminals/special buffers, and the
+-- kept buffer is never unloaded/re-read. nvim_buf_delete(force=false) honours
+-- 'confirm' for modified buffers.
+local function delete_listed_buffers(keep)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buf ~= keep and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" then
+      pcall(vim.api.nvim_buf_delete, buf, { force = false })
+    end
+  end
+end
+
+map("n", "<leader>ba", function()
+  delete_listed_buffers(nil)
+end, { desc = "Close all buffers" })
+map("n", "<leader>bo", function()
+  delete_listed_buffers(vim.api.nvim_get_current_buf())
+end, { desc = "Close other buffers (keep current)" })
 
 -- Clear search highlights
 map("n", "<leader>nh", ":nohl<CR>", { desc = "Clear search highlights" })
