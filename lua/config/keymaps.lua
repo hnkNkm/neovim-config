@@ -460,50 +460,51 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
--- ToggleTerm Terminal Mode Keymaps (2025 recommended)
--- Set up terminal-specific keymaps when a terminal opens
-function _G.set_terminal_keymaps()
-  local opts = { buffer = 0 }
+-- Terminal-mode keymaps. TUI apps that need a raw <Esc> (lazygit, Claude
+-- Code) are detected from the executable in the terminal buffer name
+-- (term://{cwd}//{pid}:{cmd}; toggleterm appends ";#toggleterm#<n>"), never
+-- from the cwd.
+function _G.set_terminal_keymaps(ev)
+  local buf = ev and ev.buf or vim.api.nvim_get_current_buf()
+  local cmd = vim.api.nvim_buf_get_name(buf):match("^term://.-//%d+:(.*)$") or ""
+  cmd = cmd:gsub(";#toggleterm#%d+$", "")
+  local exe = vim.fs.basename(vim.split(cmd, "%s+", { trimempty = true })[1] or "")
+  local is_claude, is_lazygit = exe == "claude", exe == "lazygit"
+  local opts = { buf = buf }
 
-  -- Get the current buffer name to detect TUI apps that need raw <Esc>
-  local bufname = vim.api.nvim_buf_get_name(0)
-  local is_claude = bufname:match("claude") ~= nil
-  local is_lazygit = bufname:match("lazygit") ~= nil
-
-  -- Terminal escape keymaps. lazygit (cancel/back) and Claude Code (interrupt)
-  -- need <Esc> themselves, so there only <C-]> leaves terminal mode.
+  -- lazygit (cancel/back) and Claude Code (interrupt) need <Esc> themselves,
+  -- so there only <C-]> leaves terminal mode.
   if not (is_claude or is_lazygit) then
-    vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], opts)
+    vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], opts)
   end
   vim.keymap.set("t", "<C-]>", [[<C-\><C-n>]], opts)
 
   -- Claude Code interruption keybinding
-  -- Use Ctrl+Q to send raw Escape to the terminal (interrupts Claude Code)
+  -- Send raw Escape to the terminal (interrupts Claude Code)
   vim.keymap.set("t", "<C-q>", function()
-    local chan = vim.b.terminal_job_id
+    local chan = vim.b[buf].terminal_job_id
     if chan then
       vim.fn.chansend(chan, "\27") -- Send ESC character (ASCII 27)
     end
-  end, { buffer = 0, desc = "Interrupt Claude Code (Ctrl+Q)" })
+  end, { buf = buf, desc = "Interrupt Claude Code (Ctrl+Q)" })
 
   -- Shift+Enter and Option+Enter for newline (multi-line input)
   vim.keymap.set("t", "<S-CR>", function()
-    local chan = vim.b.terminal_job_id
+    local chan = vim.b[buf].terminal_job_id
     if chan then
       vim.fn.chansend(chan, "\n")
     end
-  end, { buffer = 0, desc = "Insert newline (Shift+Enter)" })
+  end, { buf = buf, desc = "Insert newline (Shift+Enter)" })
 
   vim.keymap.set("t", "<M-CR>", function()
-    local chan = vim.b.terminal_job_id
+    local chan = vim.b[buf].terminal_job_id
     if chan then
       vim.fn.chansend(chan, "\n")
     end
-  end, { buffer = 0, desc = "Insert newline (Option+Enter)" })
+  end, { buf = buf, desc = "Insert newline (Option+Enter)" })
 
-  -- Only set navigation keymaps if not in Claude Code terminal
-  -- This prevents conflicts with Claude's input handling. <C-w> is left to the
-  -- shell (delete word); use <C-]> then <C-w> for window commands.
+  -- Claude Code needs its own input handling. <C-w> is left to the shell
+  -- (delete word); use <C-]> then <C-w> for window commands.
   if not is_claude then
     vim.keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
     vim.keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
