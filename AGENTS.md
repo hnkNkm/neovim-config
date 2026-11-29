@@ -106,7 +106,7 @@ Useful commands inside Neovim:
 ### Adding an LSP server
 
 1. Add `name = "executable"` to `server_cmds` in `lua/config/lsp.lua`.
-2. Create `lsp/<name>.lua` returning `{ cmd = {...}, filetypes = {...}, root_markers = {...}, settings = {...} }`.
+2. Create `lsp/<name>.lua` returning `{ cmd = {...}, filetypes = {...}, root_markers = {...} }`, with optional `settings`/`init_options` (7 of the 11 current servers omit `settings`). Where markers cannot decide, use a custom `root_dir` function instead: `ts_ls` and `denols` pick the nearest Node/Deno marker so the two never double-attach.
 3. Provide the binary via Nix: a project `flake.nix` or home-manager. Never Mason.
 
 Currently wired (11): lua_ls, ts_ls, pyright, nil_ls, gopls, zls, jsonls, rust_analyzer, denols (`deno`), elixirls (`elixir-ls`), c3_lsp (`c3-lsp`).
