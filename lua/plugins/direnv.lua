@@ -15,10 +15,12 @@ return {
     end,
     opts = {
       autoload_direnv = true,
-      -- AGENTS.md documents this spec as the home of the <leader>d* maps
+      -- AGENTS.md documents this spec as the home of the <leader>d* maps;
+      -- edit only existed through direnv.nvim's defaults before.
       keybindings = {
         allow = "<Leader>da",
         deny = "<Leader>dd",
+        edit = "<Leader>de",
         reload = "<Leader>dr",
       },
     },
