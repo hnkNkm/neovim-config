@@ -38,7 +38,7 @@ flowchart LR
 | `lua/config/` | Core modules: options (plus the `LspStart/Stop/Restart/Info` user commands and the autoread autocmds), keymaps, filetypes (`vim.filetype.add`), lsp, `exe.lua` (memoized `executable()`) |
 | `lua/plugins/` | One lazy.nvim spec list per file, auto-imported via `{ import = "plugins" }` |
 | `lsp/` | Per-server config `<server>.lua`, auto-loaded by Neovim from the runtimepath |
-| `after/ftplugin/`, `syntax/`, `compiler/` | C3 support: `after/ftplugin/c3.vim` (sw/ts plus undo; commentstring comes from the runtime ftplugin), regex syntax, `:compiler c3c`. Neovim 0.12 detects `*.c3` natively, so there is no `ftdetect/`; `after/ftplugin/lua.lua` sets `keywordprg=:help` |
+| `after/ftplugin/`, `syntax/`, `compiler/` | C3 support: `after/ftplugin/c3.vim` (sw/ts plus undo; commentstring comes from the runtime ftplugin), regex syntax used as the fallback while the treesitter parser is not installed (c3 is in `ensure_installed`), `:compiler c3c`. Neovim 0.12 detects `*.c3` natively, so there is no `ftdetect/`; `after/ftplugin/lua.lua` sets `keywordprg=:help` |
 
 `lua/plugins/lsp.lua` contains only fidget.nvim. The actual LSP wiring is in `lua/config/lsp.lua`.
 

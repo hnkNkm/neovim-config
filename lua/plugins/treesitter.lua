@@ -33,11 +33,14 @@ return {
         "elixir",
         "bash",
         "toml",
-        -- Filetypes of the wired LSP servers that were missing: heex/eex
-        -- (elixirls), gomod/gowork/gotmpl (gopls); zsh is mapped in
-        -- lua/config/filetypes.lua
+        -- Filetypes of the wired LSP servers that were missing: heex/eex and
+        -- surface (elixirls), c3 (c3_lsp; once its parser is installed,
+        -- treesitter highlighting wins over the regex fallback in
+        -- syntax/c3.vim), gomod/gowork/gotmpl (gopls)
         "heex",
         "eex",
+        "surface",
+        "c3",
         "gomod",
         "gowork",
         "gotmpl",
