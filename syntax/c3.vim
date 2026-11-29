@@ -27,6 +27,11 @@ syn match c3Operator display "\v\+\+|--|\&\&|\|\||\?\?|::|\?:|\=>|[\[]<|>[\]]|\$
 
 syn match c3Delimiter display "\v[;,:\{\}\(\)\[\].?]"
 
+" Char literal: a single character or one escape ('a', '\n', '\''), so the
+" contents are not typed as c3Identifier. Hex/base64 literals are matched from
+" their x/b64 prefix, which starts earlier, so they keep their own groups.
+syn match c3Char display "\v'(\\.|[^\\'])'"
+
 syn match c3HexBytes display "\v<x'([ \f\n\t\v]?[0-9A-Fa-f][ \f\n\t\v0-9A-Fa-f]+)+'"
 syn match c3HexBytes display "\v<x\"([ \f\n\t\v]?[0-9A-Fa-f][ \f\n\t\v0-9A-Fa-f]+)+\""
 syn match c3HexBytes display "\v<x`([ \f\n\t\v]?[0-9A-Fa-f][ \f\n\t\v0-9A-Fa-f]+)+`"
@@ -38,14 +43,21 @@ syn match c3Base64 display "\v<b64`([ \f\n\t\v]?[A-Za-z0-9+/][ \f\n\t\vA-Za-z0-9
 syn match c3String display "\v\"(\\.|[^\\\"])*\""
 syn match c3String display "\v`(``|.)*`"
 
-syn region c3Comment display start="\v/\*"   end="\v\*/" contains=c3Comment,c3Todo
-syn region c3Comment display start="\v//"    end="\v$"   contains=c3Todo
-syn region c3Comment display start="\v/\*\*" end="\v\*/" contains=c3Contract,c3Todo
+" No `display` on these regions: an item that can continue past the end of the
+" line must not use it (:h :syn-display), otherwise a window starting inside a
+" long comment skips the region and the interior renders as code.
+syn region c3Comment start="\v/\*"   end="\v\*/" contains=c3Comment,c3Todo
+syn region c3Comment start="\v//"    end="\v$"   contains=c3Todo
+syn region c3Comment start="\v/\*\*" end="\v\*/" contains=c3Contract,c3Todo
 
-syn match c3Contract contained "\v<\@require>"
-syn match c3Contract contained "\v<\@ensure>"
-syn match c3Contract contained "\v<\@param\s+\[(in|out|inout)\]"
-syn match c3Contract contained "\v<\@pure>"
+syn match c3Contract contained "@require\>"
+syn match c3Contract contained "@ensure\>"
+syn match c3Contract contained "@param\s\+\[\(in\|out\|inout\)\]"
+syn match c3Contract contained "@pure\>"
+
+" A window can start inside a long /* ... */ block (session restore, :e +300):
+" without a sync point the interior would be parsed as code.
+syn sync fromstart
 
 syn keyword c3Todo todo Todo TODO contained
 
@@ -160,6 +172,7 @@ hi def link c3Boolean      Boolean
 hi def link c3Null         Boolean
 hi def link c3GlobalConst  Constant
 hi def link c3String       String
+hi def link c3Char         String
 hi def link c3HexBytes     String
 hi def link c3Base64       String
 hi def link c3Operator     Operator
