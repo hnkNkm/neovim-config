@@ -146,7 +146,7 @@ lua/
     ├── formatting.lua # Formatters and linters
     └── ...            # Other plugin configurations
 lsp/
-└── <server>.lua       # Per-server config (cmd, filetypes, root_markers)
+└── <server>.lua       # Per-server config (cmd, filetypes; root_markers or root_dir; settings/init_options optional)
 after/
 └── ftplugin/          # C3 indent settings, Lua keywordprg
 syntax/, compiler/     # C3 syntax and :compiler c3c
@@ -156,7 +156,7 @@ stylua.toml            # Formatter config used by conform and manual checks
 ### Adding Custom Settings
 
 - **Vim options**: Edit `lua/config/options.lua`
-- **Key mappings**: Edit `lua/config/keymaps.lua` (all mappings are centralized here)
+- **Key mappings**: Edit `lua/config/keymaps.lua` (all global mappings live here, except the documented plugin-owned ones: direnv `<leader>d*`, which-key `<leader>?`, flash `s`/`r`, toggleterm `<C-\>`)
 - **New plugins**: Create a new file in `lua/plugins/` returning a plugin spec
 
 ### Project-Specific Instructions
