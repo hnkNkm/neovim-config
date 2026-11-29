@@ -348,7 +348,9 @@ if not in_vscode then
   map("n", "<leader>uG", with_gitsigns("toggle_signs"), { desc = "Toggle Git Signs" })
 
   -- Text object
-  map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select Hunk" })
+  map({ "o", "x" }, "ih", function()
+    with_gitsigns("select_hunk")()
+  end, { desc = "Select Hunk" })
 end
 
 -- Help (available in both VSCode and regular Neovim)
