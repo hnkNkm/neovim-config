@@ -4,8 +4,7 @@ vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_python3_provider = 0
 
--- Detect if running in VSCode Neovim
-vim.g.vscode = vim.fn.exists("g:vscode") == 1
+-- VSCode Neovim sets g:vscode itself; consumers only test its truthiness.
 
 -- Set leader key to space (must be set before lazy.nvim)
 vim.g.mapleader = " "
@@ -43,6 +42,8 @@ require("lazy").setup({
     enabled = true,
     notify = false, -- Don't notify on config changes
   },
+  -- No plugin needs luarocks; avoids the :checkhealth lazy ERROR.
+  rocks = { enabled = false },
 })
 
 -- Load basic configurations
