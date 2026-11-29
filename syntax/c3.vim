@@ -61,7 +61,7 @@ syn keyword c3Keyword
       \ module import
 
 syn keyword c3Repeat
-      \ do while while 
+      \ do while
       \ for foreach foreach_r
       \ continue break
 
@@ -147,7 +147,8 @@ else
 endif
 
 hi def link c3Function     Function
-hi def link c3Function     Macro
+hi def link c3Macro        Macro
+hi def link c3Todo         Todo
 hi def link c3BuiltinType  Type
 hi def link c3Label        Label
 hi def link c3UserType     Type
