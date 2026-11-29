@@ -10,14 +10,14 @@ return {
     opts = {
       keymap = {
         preset = "default",
-        -- <C-y> takes the first item even when nothing is selected; <CR> only
-        -- accepts an explicitly selected item, otherwise it inserts a newline
-        ["<C-y>"] = { "select_and_accept", "fallback" },
+        -- From the "default" preset: <C-y> takes the first item even when
+        -- nothing is selected. <CR> only accepts an explicitly selected item,
+        -- otherwise it inserts a newline.
         ["<CR>"] = { "accept", "fallback" },
         ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
         ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-        ["<C-n>"] = { "select_next", "fallback" },
-        ["<C-p>"] = { "select_prev", "fallback" },
+        ["<C-n>"] = { "select_next", "fallback_to_mappings" },
+        ["<C-p>"] = { "select_prev", "fallback_to_mappings" },
         ["<C-u>"] = { "scroll_documentation_up", "fallback" },
         ["<C-d>"] = { "scroll_documentation_down", "fallback" },
         ["<C-e>"] = { "cancel", "fallback" },
@@ -28,7 +28,6 @@ return {
       completion = {
         -- Trigger settings
         trigger = {
-          prefetch_on_insert = true,
           show_on_keyword = true,
           show_on_trigger_character = true,
           show_in_snippet = true,
