@@ -58,7 +58,7 @@ Useful commands inside Neovim:
 
 - `:Lazy sync`, `:Lazy reload <name>`, `:messages`
 - `:checkhealth vim.lsp`. The custom `:LspInfo` is an alias for this.
-- `:LspRestart [server]`, `:LspStop [server]`, `:LspStart [server]`: thin wrappers over `:lsp restart|stop|enable` that take optional server names (with completion). `:LspStart` bypasses the executable gate, like `:lsp enable`, but a missing binary still cannot start.
+- `:LspRestart [server]`, `:LspStop [server]`, `:LspStart [server]`: thin wrappers over `:lsp restart|stop|enable` that take optional server names (with completion). A failing `:lsp` call is reported as a WARN notification instead of an error, and the commands (like `:LspInfo`) are not created under VSCode. `:LspStart` bypasses the executable gate, like `:lsp enable`, but a missing binary still cannot start.
 - `:ConformInfo`, `:TSUpdate`
 - `:LspLog` does **not** exist in this config, even though older docs mention it.
 

@@ -49,22 +49,31 @@ vim.api.nvim_create_autocmd("FileChangedShellPost", {
 })
 
 -- Backwards compatible LSP commands for Neovim 0.12+: optional server names
--- are forwarded to :lsp restart|stop|enable.
-for name, sub in pairs({ LspRestart = "restart", LspStop = "stop", LspStart = "enable" }) do
-  vim.api.nvim_create_user_command(name, function(o)
-    vim.cmd("lsp " .. sub .. " " .. o.args)
-  end, {
-    nargs = "*",
-    desc = "lsp " .. sub,
-    complete = function(lead)
-      return vim.fn.getcompletion("lsp " .. sub .. " " .. lead, "cmdline")
-    end,
-  })
-end
+-- are forwarded to :lsp restart|stop|enable. Not created under VSCode:
+-- config.lsp no-ops there and the extension's Neovim may not ship :lsp.
+if not vim.g.vscode then
+  for name, sub in pairs({ LspRestart = "restart", LspStop = "stop", LspStart = "enable" }) do
+    vim.api.nvim_create_user_command(name, function(o)
+      -- :lsp raises E47x-style errors ("No clients attached to current
+      -- buffer"); degrade quietly instead of surfacing the error.
+      local ok, err = pcall(vim.cmd, "lsp " .. sub .. " " .. o.args)
+      if not ok then
+        -- pcall() wraps the message in Lua context; keep the Vim part
+        vim.notify(tostring(err):match("Vim%b():.*") or tostring(err), vim.log.levels.WARN)
+      end
+    end, {
+      nargs = "*",
+      desc = "lsp " .. sub,
+      complete = function(lead)
+        return vim.fn.getcompletion("lsp " .. sub .. " " .. lead, "cmdline")
+      end,
+    })
+  end
 
-vim.api.nvim_create_user_command("LspInfo", function()
-  vim.cmd("checkhealth vim.lsp")
-end, { desc = "LSP Info" })
+  vim.api.nvim_create_user_command("LspInfo", function()
+    vim.cmd("checkhealth vim.lsp")
+  end, { desc = "LSP Info" })
+end
 
 -- Help window settings
 opt.helpheight = 12 -- Minimum height of help window
