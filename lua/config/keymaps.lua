@@ -8,10 +8,13 @@ local in_vscode = vim.g.vscode
 -- Save file with leader w
 map("n", "<leader>w", ":w<CR>", { desc = "Save file" })
 
--- Buffer helpers shared by <leader>q, <leader>x, <leader>ba and <leader>bo
+-- Buffer helpers shared by <leader>q, <leader>x, <leader>ba and <leader>bo.
+-- Every listed buffer counts, loaded or not: sessions (persistence.nvim) restore
+-- buffers with `badd`, so they are listed but unloaded until :buffer/:bnext
+-- touches them. Ignoring them made <leader>q quit on the only loaded one.
 local function listed_bufs()
   return vim.tbl_filter(function(b)
-    return vim.api.nvim_buf_is_loaded(b) and vim.bo[b].buflisted
+    return vim.bo[b].buflisted
   end, vim.api.nvim_list_bufs())
 end
 
