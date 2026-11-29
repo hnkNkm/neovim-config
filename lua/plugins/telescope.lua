@@ -17,7 +17,8 @@ return {
           return vim.uv.fs_stat(plugin.dir .. "/build/libfzf.so") ~= nil or vim.fn.executable("make") == 1
         end,
       },
-      "nvim-tree/nvim-web-devicons",
+      -- nvim-web-devicons is declared (and gated) in ui-enhancements.lua only:
+      -- telescope picks it up when enabled and degrades to no icons in VSCode.
     },
     config = function()
       local telescope = require("telescope")
