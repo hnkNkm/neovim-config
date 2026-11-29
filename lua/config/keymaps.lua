@@ -361,7 +361,7 @@ map("n", "<leader>h/", ":Telescope help_tags<CR>", { desc = "Search help tags" }
 -- Visual feedback when yanking text (2025 best practice)
 vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlights text when yanking",
-  group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
+  group = vim.api.nvim_create_augroup("UserHighlightYank", { clear = true }),
   callback = function()
     vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
   end,
@@ -373,7 +373,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("UserLspKeymaps", { clear = true }),
   callback = function(ev)
     local function opts(desc)
-      return { buffer = ev.buf, desc = "LSP: " .. desc }
+      return { buf = ev.buf, desc = "LSP: " .. desc }
     end
 
     -- Navigation. Implementation/type definition use the Neovim defaults
