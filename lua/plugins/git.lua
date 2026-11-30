@@ -25,9 +25,13 @@ return {
 
   -- Two-pane review of uncommitted changes (where terminal-run Claude/AI edits
   -- land). Command-lazy: no cost until :DiffviewOpen/:DiffviewFileHistory.
+  -- Maintained continuation fork: upstream sindrets/diffview.nvim is frozen
+  -- since 2024-06; this fork also carries the memory-leak fix (its PR #24).
+  -- `version` follows the monthly semver tags; lazy-lock pins the exact one.
   {
-    "sindrets/diffview.nvim",
+    "dlyongemallo/diffview-plus.nvim",
     enabled = not vim.g.vscode,
+    version = "*",
     cmd = { "DiffviewOpen", "DiffviewFileHistory", "DiffviewClose" },
   },
 }

@@ -44,7 +44,7 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 - **nvim-web-devicons**: File icons
 - **nvim-notify**: Notification system
 - **gitsigns.nvim**: Git integration in buffers
-- **diffview.nvim**: Two-pane review of uncommitted changes and file history
+- **diffview-plus.nvim**: Two-pane review of uncommitted changes and file history (maintained fork of diffview.nvim)
 
 ## Installation
 
