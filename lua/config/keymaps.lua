@@ -286,13 +286,6 @@ if not in_vscode then
     require("persistence").stop()
   end, { desc = "Stop session persistence" })
 
-  -- Claude Code Integration
-  map("n", "<leader>ac", "<cmd>ClaudeCode<cr>", { desc = "Toggle Claude Code" })
-  map("n", "<leader>af", "<cmd>ClaudeCodeFocus<cr>", { desc = "Focus/Toggle Claude Code" })
-  map("x", "<leader>as", "<cmd>ClaudeCodeSend<cr>", { desc = "Send selection to Claude" })
-  map("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", { desc = "Accept Claude's changes" })
-  map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>", { desc = "Reject Claude's changes" })
-
   -- Gitsigns
   local function with_gitsigns(action)
     return function(...)

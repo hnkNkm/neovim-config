@@ -46,7 +46,7 @@ flowchart LR
 
 ```sh
 direnv allow                                   # once: devShell provides lua-language-server + stylua
-nvim --headless +qa                            # startup smoke test; errors go to stderr (a ClaudeCode INFO line is normal)
+nvim --headless +qa                            # startup smoke test; exit 0 and empty stderr
 nvim --headless -c 'lua for _,f in ipairs(vim.fn.glob("lua/**/*.lua",0,1)) do local ok,e=loadfile(f); if not ok then print(e) end end' -c qa   # Lua parse check
 nvim --headless -c 'lua require("config.lsp")' -c qa   # module load probe
 stylua --check .                               # style check (stylua.toml at the repo root)
@@ -69,7 +69,7 @@ Useful commands inside Neovim:
   - Plugin specs: `enabled = not vim.g.vscode`, usually as the first key with a comment above it.
   - Keymaps: wrapped in `if not in_vscode then … end` blocks in `lua/config/keymaps.lua`.
   - Intentionally ungated, so they also load in VSCode: tokyonight (`core.lua`), telescope (only its keymaps are gated, except the intentionally ungated `<leader>h/` → `help_tags`; nvim-web-devicons stays gated by its single spec in `ui-enhancements.lua`, so telescope degrades to no icons in VSCode), autopairs/todo-comments/flash (`editor.lua`), and the plain `:help` maps. Everything else (which-key, treesitter, LSP UI, gitsigns, terminal, …) is disabled.
-- **Keymap placement:** all maps go in `lua/config/keymaps.lua` with `local map = vim.keymap.set` and a `desc`. That includes plugin maps for bufferline, gitsigns, telescope, toggleterm, persistence, and claudecode.
+- **Keymap placement:** all maps go in `lua/config/keymaps.lua` with `local map = vim.keymap.set` and a `desc`. That includes plugin maps for bufferline, gitsigns, telescope, toggleterm, and persistence.
   - Exceptions: direnv's `<leader>d*` keybindings in `lua/plugins/direnv.lua`, which-key `<leader>?`, flash `s`/`r`, toggleterm `open_mapping = <C-\>`.
   - LSP maps are buffer-local in the `LspAttach` autocmd (`UserLspKeymaps`) using `buf = ev.buf` (the 0.12 option name; `buffer =` is deprecated), with `desc` prefixed `"LSP: "`.
   - Gitsigns maps go through `with_gitsigns(fn)`, a lazy `pcall(require, "gitsigns")` wrapper.
@@ -90,7 +90,7 @@ Useful commands inside Neovim:
 - **Error handling:**
   - Optional modules: `pcall(require, "x")`.
   - Risky calls: `pcall(vim.treesitter.start)`, `pcall(vim.cmd.colorscheme, …)`.
-  - External tools: on hot paths (startup, buffer events) use `require("config.exe").has(cmd)`, a memoized `executable()` keyed on `$PATH` (e.g. the LSP gate, nvim-lint's `available` filter). Cold paths use plain `vim.fn.executable` (claudecode `find_claude`, the direnv `cond`); the fzf-native `cond` checks `build/libfzf.so` first and only falls back to `executable("make")`. Degrade silently instead of erroring when a tool is missing.
+  - External tools: on hot paths (startup, buffer events) use `require("config.exe").has(cmd)`, a memoized `executable()` keyed on `$PATH` (e.g. the LSP gate, nvim-lint's `available` filter). Cold paths use plain `vim.fn.executable` (the direnv `cond`); the fzf-native `cond` checks `build/libfzf.so` first and only falls back to `executable("make")`. Degrade silently instead of erroring when a tool is missing.
   - WSL2: the Windows-interop PATH (`/mnt/c/...`, ~50 entries) makes every lookup of a **missing** binary cost 75–300 ms. The config avoids such lookups on its hot paths, but PATH itself is untouched: saving with a missing conform formatter and the first clipboard use still pay for it. Not appending the Windows PATH (`[interop]` `appendWindowsPath = false` in `/etc/wsl.conf`, then `wsl --shutdown`) removes that cost; Windows programs still run, but only by full path or via an explicit PATH entry. That is the user's environment decision.
 - **Globals:** REPL and terminal helpers are `_G.toggle_*` in `lua/plugins/terminal.lua`. Maps call them as `<cmd>lua toggle_python()<CR>`.
   - Persistent terminals are counts 91–93: lazygit, node, python3.
@@ -118,7 +118,6 @@ Currently wired (11): lua_ls, ts_ls, pyright, nil_ls, gopls, zls, jsonls, rust_a
 - `lua/config/lsp.lua`: `server_cmds`, the lazy per-filetype enable path, and the `User DirenvLoaded` re-evaluation.
 - `lua/config/exe.lua`: `has(cmd)`, the memoized `executable()` used on hot paths (`$PATH`-keyed).
 - `lua/plugins/terminal.lua`: toggleterm setup and the REPL/lazygit helpers.
-- `lua/plugins/claudecode.lua`: claudecode.nvim. CLI lookup order: `~/.claude/local/claude`, then `~/.local/bin/claude`, then a bare `claude`.
 - `lua/plugins/direnv.lua`: direnv.nvim (`lazy = false`, `priority = 1000`, `autoload_direnv = true`, disabled via `cond` when the binary is missing).
 - `flake.nix` / `.envrc`: devShell for editing this repo (lua-language-server, stylua only), loaded with `use flake`.
 - `stylua.toml`: formatter config (Spaces, width 2, `AutoPreferDouble`); conform and manual checks both use it.

@@ -37,7 +37,6 @@ return {
       preset = "modern",
       delay = 300,
       spec = {
-        { "<leader>a", group = "Claude Code" },
         { "<leader>b", group = "Buffers" },
         { "<leader>c", group = "Code" },
         { "<leader>d", group = "Direnv" },

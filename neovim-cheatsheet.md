@@ -316,13 +316,6 @@ Telescope内で（プロンプトは挿入モードで開くので、`j`/`k` は
 
 ---
 
-### Claude Code統合
-- `<leader>ac` - Claude Codeを切り替え
-- `<leader>af` - Claude Codeにフォーカス/切り替え
-- `<leader>as` - 選択範囲をClaudeに送信（ビジュアルモード）
-- `<leader>aa` - Claudeの変更を受け入れる
-- `<leader>ad` - Claudeの変更を拒否
-
 ### Gitsigns（Git統合）
 - `]h` または `]c` - 次のHunk（変更箇所）へ（カウント可。diffモードでは標準の `]c` として動作）
 - `[h` または `[c` - 前のHunk（変更箇所）へ（カウント可。diffモードでは標準の `[c` として動作）
