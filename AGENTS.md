@@ -122,7 +122,7 @@ Currently wired (11): lua_ls, ts_ls, pyright, nil_ls, gopls, zls, jsonls, rust_a
 - `flake.nix` / `.envrc`: devShell for editing this repo (lua-language-server, stylua only), loaded with `use flake`.
 - `stylua.toml`: formatter config (Spaces, width 2, `AutoPreferDouble`); conform and manual checks both use it.
 - `README.md` (English) and `neovim-cheatsheet.md` (Japanese keymap reference): keep both in sync with keymap or plugin changes.
-- `lazy-lock.json`: plugin lockfile. It is **gitignored** (`**/lazy-lock.json`) and not tracked.
+- `lazy-lock.json`: plugin lockfile, now **tracked** in git. `:Lazy update` rewrites it; commit it together with the spec change, and `:Lazy restore` rolls every plugin back to the committed versions.
 
 ## Runtime/Tooling Preferences
 

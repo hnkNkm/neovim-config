@@ -41,7 +41,6 @@ luac.out
 
 # Neovim specific
 .netrwhist
-**/lazy-lock.json
 **/plugin/packer_compiled.lua
 **/plugin/lazy_snapshot.lua
 
