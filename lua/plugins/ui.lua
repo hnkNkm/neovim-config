@@ -3,6 +3,7 @@ return {
   {
     "nvim-lualine/lualine.nvim",
     enabled = not vim.g.vscode,
+    event = "VeryLazy",
     dependencies = { "nvim-tree/nvim-web-devicons" }, -- Optional: for icons
     config = function()
       require("lualine").setup({

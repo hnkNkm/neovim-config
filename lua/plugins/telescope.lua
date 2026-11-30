@@ -3,6 +3,9 @@ return {
   {
     "nvim-telescope/telescope.nvim",
     version = "*", -- semver tags (v0.2.x); the 0.1.x branch predates nvim-treesitter main
+    -- Every entry point is a :Telescope Ex command; <leader>ff's direct
+    -- require("telescope.builtin") is served by lazy's module loader.
+    cmd = "Telescope",
     dependencies = {
       "nvim-lua/plenary.nvim",
       {
