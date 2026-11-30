@@ -224,6 +224,12 @@ if not in_vscode then
   map("n", "<leader>gc", "<cmd>Telescope git_commits<CR>", { desc = "Git commits" })
   map("n", "<leader>gs", "<cmd>Telescope git_status<CR>", { desc = "Git status" })
 
+  -- Git (Diffview). Uncommitted working-tree changes are where terminal-run
+  -- Claude/AI edits land: gitsigns shows live signs, diffview the review UI,
+  -- and <leader>hs/<leader>hr accept or reject a hunk from either side.
+  map("n", "<leader>gd", "<cmd>DiffviewOpen<CR>", { desc = "Diffview: review uncommitted (AI) changes" })
+  map("n", "<leader>gH", "<cmd>DiffviewFileHistory<CR>", { desc = "Diffview: file history" })
+
   -- LSP (Telescope)
   map("n", "<leader>ls", "<cmd>Telescope lsp_document_symbols<CR>", { desc = "Document symbols" })
   map("n", "<leader>lr", "<cmd>Telescope lsp_references<CR>", { desc = "References" })

@@ -163,11 +163,13 @@ Oil内での操作：
 - `<leader>fc` - カラースキーム選択（プレビュー付き）
 - `<leader>ft` - プロジェクト内のTODO検索
 
-### Git（Telescope & Lazygit）
+### Git（Telescope & Lazygit & Diffview）
 - `<leader>gc` - Gitコミット一覧
 - `<leader>gs` - Gitステータス
 - `<leader>gg` - Lazygitを開く（フローティング）
 - `<leader>gG` - Lazygitを新しいタブで開く
+- `<leader>gd` - 未コミット（AI編集）の差分をDiffviewでレビュー（gitsignsの署名がライブ表示、`<leader>hs`/`<leader>hr` でhunkを採用/破棄）
+- `<leader>gH` - 現在のファイルの履歴をDiffviewで表示
 
 ### LSP機能
 LSPがアタッチされている時：

@@ -22,4 +22,12 @@ return {
       })
     end,
   },
+
+  -- Two-pane review of uncommitted changes (where terminal-run Claude/AI edits
+  -- land). Command-lazy: no cost until :DiffviewOpen/:DiffviewFileHistory.
+  {
+    "sindrets/diffview.nvim",
+    enabled = not vim.g.vscode,
+    cmd = { "DiffviewOpen", "DiffviewFileHistory", "DiffviewClose" },
+  },
 }

@@ -13,7 +13,7 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 - **Syntax Highlighting**: Treesitter (main branch, per-buffer highlighting)
 - **Terminal Integration**: ToggleTerm with floating terminal and REPL support (in standalone mode)
 - **File Navigation**: Fuzzy finding with Telescope (limited functionality in VSCode)
-- **Git Integration**: Lazygit and Gitsigns for comprehensive Git support (in standalone mode)
+- **Git Integration**: Lazygit, Gitsigns and Diffview for comprehensive Git support (in standalone mode)
 - **Session Management**: Automatic session saving with Persistence; restoring is manual (`<leader>Ss` / `<leader>Sl`) (in standalone mode)
 
 ## Included Plugins
@@ -44,6 +44,7 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 - **nvim-web-devicons**: File icons
 - **nvim-notify**: Notification system
 - **gitsigns.nvim**: Git integration in buffers
+- **diffview.nvim**: Two-pane review of uncommitted changes and file history
 
 ## Installation
 
@@ -120,6 +121,7 @@ See [neovim-cheatsheet.md](./neovim-cheatsheet.md) for complete key mapping refe
 
 - **Terminal**: `<leader>tt` (floating)
 - **Lazygit**: `<leader>gg`
+- **Diffview**: `<leader>gd` (review uncommitted changes), `<leader>gH` (file history)
 - **Comment**: `gcc` (line), `gc{motion}` / visual `gc` (built-in)
 - **LSP hover**: `K` (with LSP attached; otherwise `'keywordprg'`, e.g. `:help` for Lua)
 - **Code action**: `<leader>ca`

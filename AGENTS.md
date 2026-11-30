@@ -69,7 +69,7 @@ Useful commands inside Neovim:
   - Plugin specs: `enabled = not vim.g.vscode`, usually as the first key with a comment above it.
   - Keymaps: wrapped in `if not in_vscode then … end` blocks in `lua/config/keymaps.lua`.
   - Intentionally ungated, so they also load in VSCode: tokyonight (`core.lua`), telescope (only its keymaps are gated, except the intentionally ungated `<leader>h/` → `help_tags`; nvim-web-devicons stays gated by its single spec in `ui-enhancements.lua`, so telescope degrades to no icons in VSCode), autopairs/todo-comments/flash (`editor.lua`), and the plain `:help` maps. Everything else (which-key, treesitter, LSP UI, gitsigns, terminal, …) is disabled.
-- **Keymap placement:** all maps go in `lua/config/keymaps.lua` with `local map = vim.keymap.set` and a `desc`. That includes plugin maps for bufferline, gitsigns, telescope, toggleterm, and persistence.
+- **Keymap placement:** all maps go in `lua/config/keymaps.lua` with `local map = vim.keymap.set` and a `desc`. That includes plugin maps for bufferline, gitsigns, telescope, toggleterm, persistence, and diffview.
   - Exceptions: direnv's `<leader>d*` keybindings in `lua/plugins/direnv.lua`, which-key `<leader>?`, flash `s`/`r`, toggleterm `open_mapping = <C-\>`.
   - LSP maps are buffer-local in the `LspAttach` autocmd (`UserLspKeymaps`) using `buf = ev.buf` (the 0.12 option name; `buffer =` is deprecated), with `desc` prefixed `"LSP: "`.
   - Gitsigns maps go through `with_gitsigns(fn)`, a lazy `pcall(require, "gitsigns")` wrapper.
