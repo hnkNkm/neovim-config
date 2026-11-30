@@ -228,7 +228,7 @@ if not in_vscode then
   -- Claude/AI edits land: gitsigns shows live signs, diffview the review UI,
   -- and <leader>hs/<leader>hr accept or reject a hunk from either side.
   map("n", "<leader>gd", "<cmd>DiffviewOpen<CR>", { desc = "Diffview: review uncommitted (AI) changes" })
-  map("n", "<leader>gH", "<cmd>DiffviewFileHistory<CR>", { desc = "Diffview: file history" })
+  map("n", "<leader>gH", "<cmd>DiffviewFileHistory %<CR>", { desc = "Diffview: file history" })
 
   -- LSP (Telescope)
   map("n", "<leader>ls", "<cmd>Telescope lsp_document_symbols<CR>", { desc = "Document symbols" })
