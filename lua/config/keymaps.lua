@@ -216,6 +216,14 @@ if not in_vscode then
   map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "Find buffers" })
   map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "Find help tags" })
   map("n", "<leader>fg", "<cmd>Telescope live_grep<CR>", { desc = "Live grep" })
+  -- Docs stay out of the candidate list; rg --glob (the prompt itself is the rg regex)
+  map("n", "<leader>fG", function()
+    require("telescope.builtin").live_grep({
+      additional_args = function()
+        return { "--glob", "!*.md", "--glob", "!*.txt" }
+      end,
+    })
+  end, { desc = "Live grep excluding docs (.md/.txt)" })
   map("n", "<leader>fw", "<cmd>Telescope grep_string<CR>", { desc = "Find word under cursor" })
   map("n", "<leader>fi", function()
     require("config.search").grep_in_selection()
