@@ -35,7 +35,7 @@ flowchart LR
 
 | Path | Purpose |
 |---|---|
-| `lua/config/` | Core modules: options (plus the `LspStart/Stop/Restart/Info` user commands and the autoread autocmds), keymaps, filetypes (`vim.filetype.add`), lsp, `exe.lua` (memoized `executable()`) |
+| `lua/config/` | Core modules: options (plus the `LspStart/Stop/Restart/Info` user commands and the autoread autocmds), keymaps, filetypes (`vim.filetype.add`), lsp, `exe.lua` (memoized `executable()`), `search.lua` (pick-then-grep chain helper) |
 | `lua/plugins/` | One lazy.nvim spec list per file, auto-imported via `{ import = "plugins" }` |
 | `lsp/` | Per-server config `<server>.lua`, auto-loaded by Neovim from the runtimepath |
 | `after/ftplugin/`, `syntax/`, `compiler/` | C3 support: `after/ftplugin/c3.vim` (sw/ts plus undo; commentstring comes from the runtime ftplugin), regex syntax used as the fallback while the treesitter parser is not installed (c3 is in `ensure_installed`), `:compiler c3c`. Neovim 0.12 detects `*.c3` natively, so there is no `ftdetect/`; `after/ftplugin/lua.lua` sets `keywordprg=:help` |
@@ -134,6 +134,7 @@ Currently wired (11): lua_ls, ts_ls, pyright, nil_ls, gopls, zls, jsonls, rust_a
   - telescope-fzf-native: `make` only to build `build/libfzf.so`; the built extension is reused without `make`
   - direnv: optional; without the binary the plugin is disabled (`cond`) and no LSP server gets a direnv PATH
   - `<leader>gg`: lazygit
+  - `<leader>fi`: fd optional (directory scoping; without fd it degrades to files-only `rg --files`)
   - REPLs: node and python3
 - Commit messages use Conventional Commits with an optional scope, e.g. `fix(toggleterm): …`, `feat: …`, `docs: …`. Subjects are usually in Japanese, often `summary - detail`.
 

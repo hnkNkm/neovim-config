@@ -57,6 +57,7 @@ A modern Neovim configuration that works seamlessly in both standalone Neovim an
 - `tree-sitter` CLI + C compiler, needed only to install parsers missing from `ensure_installed` (nothing is probed when all are present)
 - `make` + C compiler, needed only to build telescope-fzf-native's `libfzf.so`; the built extension is reused afterwards
 - (Optional) Ripgrep for Telescope search
+- (Optional) fd for directory scoping in `<leader>fi`; without it the picker degrades silently to files-only (`rg --files`)
 
 This repository ships its own `flake.nix` + `.envrc`: running `direnv allow` in
 `~/.config/nvim` provides `lua-language-server` and `stylua` for editing the
