@@ -1,5 +1,9 @@
--- Pick-then-grep chain: stage 1 picks a file or directory with find_files,
--- stage 2 greps only inside it via live_grep's search_dirs.
+-- Pick-then-grep chain: stage 1 picks files and/or directories with find_files,
+-- stage 2 greps only inside them via live_grep's search_dirs.
+--
+-- Stage 1 keeps telescope's defaults, so <Tab> (toggle_selection) marks entries
+-- into the multi-select state; every marked entry is honored, not just the
+-- cursor row. With nothing marked it falls back to the entry under the cursor.
 --
 -- fd lists directories (no --type f) and emits absolute paths with a trailing
 -- "/" on dirs, which live_grep accepts in search_dirs unchanged. Without fd we
@@ -23,19 +27,39 @@ function M.grep_in_selection()
 
   opts.attach_mappings = function(prompt_bufnr, _)
     actions.select_default:replace(function()
-      local entry = action_state.get_selected_entry()
-      local path = entry and entry.path
+      local picker = action_state.get_current_picker(prompt_bufnr)
+      -- Read the multi-selection before closing: teardown clears picker state.
+      local paths = {}
+      if picker then
+        for _, entry in ipairs(picker:get_multi_selection()) do
+          if entry.path then
+            paths[#paths + 1] = entry.path
+          end
+        end
+      end
+      if #paths == 0 then
+        local entry = action_state.get_selected_entry()
+        if entry and entry.path then
+          paths[1] = entry.path
+        end
+      end
       actions.close(prompt_bufnr)
-      if not path then
+      if #paths == 0 then
         return
+      end
+      local title
+      if #paths == 1 then
+        title = "Grep in " .. vim.fs.basename(vim.fs.normalize(paths[1]))
+      else
+        title = string.format("Grep in %d paths", #paths)
       end
       -- Schedule so live_grep starts after stage 1 has fully torn down.
       vim.schedule(function()
         builtin.live_grep({
           cwd = cwd,
-          search_dirs = { path },
+          search_dirs = paths,
           default_text = word,
-          prompt_title = "Grep in " .. vim.fs.basename(vim.fs.normalize(path)),
+          prompt_title = title,
         })
       end)
     end)

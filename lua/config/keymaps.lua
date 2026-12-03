@@ -227,7 +227,7 @@ if not in_vscode then
   map("n", "<leader>fw", "<cmd>Telescope grep_string<CR>", { desc = "Find word under cursor" })
   map("n", "<leader>fi", function()
     require("config.search").grep_in_selection()
-  end, { desc = "Grep in picked file/directory (pick then grep)" })
+  end, { desc = "Grep in picked files/dirs (pick then grep; <Tab> multi-selects)" })
   map("n", "<leader>fc", "<cmd>Telescope colorscheme enable_preview=true<CR>", { desc = "Find colorscheme" })
   map("n", "<leader>ft", "<cmd>TodoTelescope<CR>", { desc = "Find todos in project" })
 
